@@ -48,7 +48,7 @@ Thấy deal ở đó thì bấm **Thêm deal** trong app, dán nội dung, bấm
 # Lấy deal thật về file
 cd scraper && dart run bin/scrape.dart --out ../public/deals.json
 
-# Chạy app (chưa có DEALS_URL thì dùng dữ liệu mẫu trong app/assets)
+# Chạy app (đọc feed thật trên GitHub Pages)
 cd app && flutter run
 ```
 
@@ -66,11 +66,14 @@ Lưu ý: GitHub tắt lịch chạy của repo không có commit nào trong 60 n
 
 ### 2. Trỏ app vào feed
 
+App mặc định đọc `https://ducky94tb.github.io/san-deal-ca-phe/deals.json` (`app/lib/config.dart`).
+Fork sang repo khác thì đổi giá trị đó, hoặc truyền khi build:
+
 ```bash
 flutter run --dart-define=DEALS_URL=https://<user>.github.io/<repo>/deals.json
 ```
 
-Dùng cùng `--dart-define` khi build bản release (bên dưới).
+`--dart-define=DEALS_URL=` (rỗng) để dùng dữ liệu mẫu trong `app/assets`.
 
 ### 3. Thông báo đẩy (Firebase Cloud Messaging)
 
@@ -113,7 +116,7 @@ storeFile=/Users/<bạn>/sandeal-upload.jks
 
 ```bash
 cd app
-flutter build appbundle --release --dart-define=DEALS_URL=https://<user>.github.io/<repo>/deals.json
+flutter build appbundle --release
 # → build/app/outputs/bundle/release/app-release.aab, tải lên Play Console
 ```
 
@@ -123,7 +126,7 @@ Không có `key.properties` thì bản release ký bằng debug key (chỉ để
 
 ```bash
 cd app
-flutter build ipa --release --dart-define=DEALS_URL=https://<user>.github.io/<repo>/deals.json
+flutter build ipa --release
 ```
 
 Hoặc mở `app/ios/Runner.xcworkspace` trong Xcode → chọn Team → Product → Archive → Distribute (TestFlight / App Store).

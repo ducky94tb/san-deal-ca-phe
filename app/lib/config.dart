@@ -1,8 +1,11 @@
-/// Where the published deals feed lives (GitHub Pages, see README).
-/// Set at build time:
+/// Where the published deals feed lives (GitHub Pages, written by the
+/// "Scrape deals" workflow). Override at build time if you fork the repo:
 ///   `flutter run --dart-define=DEALS_URL=https://USER.github.io/REPO/deals.json`
-/// Left empty, the app shows the sample feed bundled in assets/.
-const dealsUrl = String.fromEnvironment('DEALS_URL');
+/// Pass an empty value to use the sample feed bundled in assets/.
+const dealsUrl = String.fromEnvironment(
+  'DEALS_URL',
+  defaultValue: 'https://ducky94tb.github.io/san-deal-ca-phe/deals.json',
+);
 
 const sampleFeedAsset = 'assets/sample_deals.json';
 
