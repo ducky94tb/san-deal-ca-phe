@@ -30,6 +30,7 @@ GitHub Actions (30 phút/lần)                         Điện thoại
 **Nguồn tự động** chỉ dùng trang công khai, tôn trọng `robots.txt`, mỗi lần chạy vài request, nghỉ 1,5s giữa các request:
 
 - **MoMo**: trang danh mục khuyến mãi (8 bài mới nhất) + trang chi tiết bài có tên quán. Không dùng trang tìm kiếm (bị chặn trong robots.txt).
+  Bài cũ hơn nhưng còn hạn: thêm link vào `scraper/seeds.txt` để lần chạy nào cũng đọc.
 - **VPBank**: sitemap → trang `/uu-dai/...` có tên quán trong URL, cập nhật trong 1 năm.
 - **SkyJoy**: RSS tìm kiếm của WordPress theo tên quán.
 

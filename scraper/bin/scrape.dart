@@ -14,6 +14,7 @@ Collects promos and writes the deals feed.
                         (defaults to --out if that file exists)
   --sources a,b         momo,vpbank,skyjoy (default: all)
   --seed <url>          extra MoMo post to read (repeatable)
+  --seed-file <file>    file of MoMo post URLs, one per line (# comments ok)
   --refresh             re-read pages even for deals already in the feed
   --notify              push new hot deals via FCM; needs FCM_SERVICE_ACCOUNT
                         (service-account JSON). Skipped on the very first run.
@@ -35,6 +36,11 @@ Future<void> main(List<String> args) async {
         sourceNames = next().split(',').map((s) => s.trim()).toList();
       case '--seed':
         seeds.add(next());
+      case '--seed-file':
+        seeds.addAll(File(next())
+            .readAsLinesSync()
+            .map((l) => l.trim())
+            .where((l) => l.isNotEmpty && !l.startsWith('#')));
       case '--refresh':
         refresh = true;
       case '--notify':

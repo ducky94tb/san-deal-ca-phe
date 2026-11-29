@@ -1,0 +1,4 @@
+# MoMo promo posts to read on every run, one URL per line.
+# The scraper only sees MoMo's 8 newest posts; add older posts that are still
+# running here so they stay in the feed. Expired ones drop out automatically.
+https://www.momo.vn/tin-tuc/khuyen-mai/highlands-coffee-mua-1-tang-1-phin-sua-da-cuc-hoi-8851
