@@ -1,0 +1,147 @@
+# Săn Deal Cà Phê
+
+App Android/iOS (Flutter) gom deal hời, voucher của các chuỗi cà phê về một chỗ:
+Highlands Coffee trước, Phúc Long và Cộng Cà Phê đã sẵn, quán khác thêm một dòng là xong.
+
+"Deal hời" = **miễn phí đồ uống**, **mua 1 tặng 1**, hoặc **giảm từ 20k/35k/45k** (chỉnh trong app)
+cho hoá đơn đạt điều kiện. Deal giảm % tính theo mức giảm tối đa.
+
+## Cách hoạt động
+
+```
+GitHub Actions (30 phút/lần)                         Điện thoại
+┌───────────────────────────────┐                  ┌──────────────────────┐
+│ scraper (Dart)                │  deals.json      │ app (Flutter)        │
+│  • MoMo  /tin-tuc/khuyen-mai  │ ───────────────▶ │  • danh sách, lọc    │
+│  • VPBank sitemap /uu-dai/    │  GitHub Pages    │  • chi tiết, copy mã │
+│  • SkyJoy RSS                 │                  │  • tự thêm deal      │
+│ → đọc hiểu bằng deal_core     │  FCM push        │  • nhận thông báo    │
+│ → deal hời mới → push         │ ───────────────▶ │                      │
+└───────────────────────────────┘                  └──────────────────────┘
+```
+
+| Thư mục | Nội dung |
+|---|---|
+| `packages/deal_core` | Model `Deal`, danh sách quán (`Brands`), bộ đọc nội dung khuyến mãi tiếng Việt (`parsePromo`), luật "deal hời", tên topic push. Dùng chung cho scraper và app. |
+| `scraper` | CLI Dart: lấy deal từ các nguồn, gộp với feed cũ, ghi `deals.json`, gửi push cho deal hời mới. |
+| `app` | App Flutter (Android + iOS). |
+| `.github/workflows` | `scrape.yml` chạy scraper định kỳ và đăng `deals.json` lên nhánh `gh-pages`; `test.yml` chạy test. |
+
+**Nguồn tự động** chỉ dùng trang công khai, tôn trọng `robots.txt`, mỗi lần chạy vài request, nghỉ 1,5s giữa các request:
+
+- **MoMo**: trang danh mục khuyến mãi (8 bài mới nhất) + trang chi tiết bài có tên quán. Không dùng trang tìm kiếm (bị chặn trong robots.txt).
+- **VPBank**: sitemap → trang `/uu-dai/...` có tên quán trong URL, cập nhật trong 1 năm.
+- **SkyJoy**: RSS tìm kiếm của WordPress theo tên quán.
+
+**Không lấy tự động** (cần đăng nhập hoặc chặn bot): app Highlands, ShopeeFood, GrabFood, website Highlands, PDF Techcombank.
+Thấy deal ở đó thì bấm **Thêm deal** trong app, dán nội dung, bấm **Tự điền** — app tự đọc loại deal, số tiền, mã, HSD.
+
+## Chạy thử trên máy
+
+```bash
+# Test
+(cd packages/deal_core && dart test)
+(cd scraper && dart test)
+(cd app && flutter test)
+
+# Lấy deal thật về file
+cd scraper && dart run bin/scrape.dart --out ../public/deals.json
+
+# Chạy app (chưa có DEALS_URL thì dùng dữ liệu mẫu trong app/assets)
+cd app && flutter run
+```
+
+## Đưa lên chạy thật
+
+### 1. Scraper trên GitHub
+
+1. Tạo repo GitHub, push code này lên.
+2. Tab **Actions** → bật workflows → chạy **Scrape deals** bằng tay một lần (`Run workflow`).
+   Lần đầu chỉ tạo feed, không gửi push.
+3. **Settings → Pages** → Source: *Deploy from a branch*, branch `gh-pages`, thư mục `/ (root)`.
+   Feed nằm ở `https://<user>.github.io/<repo>/deals.json`.
+
+Lưu ý: GitHub tắt lịch chạy của repo không có commit nào trong 60 ngày — vào Actions bật lại khi cần.
+
+### 2. Trỏ app vào feed
+
+```bash
+flutter run --dart-define=DEALS_URL=https://<user>.github.io/<repo>/deals.json
+```
+
+Dùng cùng `--dart-define` khi build bản release (bên dưới).
+
+### 3. Thông báo đẩy (Firebase Cloud Messaging)
+
+1. Tạo project trên [Firebase console](https://console.firebase.google.com).
+2. Trong `app/`:
+   ```bash
+   dart pub global activate flutterfire_cli
+   flutterfire configure --platforms=android,ios
+   ```
+   Lệnh này ghi đè `app/lib/firebase_options.dart` (bản hiện tại là placeholder, push tắt).
+3. iOS: tạo **APNs Auth Key** (Apple Developer → Keys) rồi tải lên Firebase → Project settings → Cloud Messaging.
+   Trong Xcode, target Runner đã có `Runner.entitlements` (`aps-environment`); bật capability **Push Notifications** cho App ID.
+   Khi phát hành App Store đổi `aps-environment` thành `production`.
+4. Firebase → Project settings → Service accounts → **Generate new private key**.
+   Dán toàn bộ nội dung JSON vào GitHub repo → Settings → Secrets → Actions → secret `FCM_SERVICE_ACCOUNT`.
+
+App tự đăng ký topic theo cài đặt: `hot_<quán>` và `pay_<ví/thẻ bạn có>`. Scraper gửi mỗi deal hời mới tới
+"`hot_<quán>` **và** một trong các ví/thẻ deal yêu cầu", nên bạn chỉ nhận deal mình dùng được.
+Push dùng ngưỡng mặc định 20k; ngưỡng trong app chỉ ảnh hưởng danh sách.
+
+## Phát hành
+
+Bundle id / applicationId: `vn.sandeal.sandeal` — đổi thành id của bạn trước khi phát hành
+(`app/android/app/build.gradle.kts`, Xcode → Runner → Signing & Capabilities).
+
+### Android (Google Play, phí đăng ký 25 USD một lần)
+
+```bash
+keytool -genkey -v -keystore ~/sandeal-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Tạo `app/android/key.properties` (đã có trong `.gitignore`):
+
+```properties
+storePassword=...
+keyPassword=...
+keyAlias=upload
+storeFile=/Users/<bạn>/sandeal-upload.jks
+```
+
+```bash
+cd app
+flutter build appbundle --release --dart-define=DEALS_URL=https://<user>.github.io/<repo>/deals.json
+# → build/app/outputs/bundle/release/app-release.aab, tải lên Play Console
+```
+
+Không có `key.properties` thì bản release ký bằng debug key (chỉ để cài thử, Play không nhận).
+
+### iOS (App Store, Apple Developer 99 USD/năm)
+
+```bash
+cd app
+flutter build ipa --release --dart-define=DEALS_URL=https://<user>.github.io/<repo>/deals.json
+```
+
+Hoặc mở `app/ios/Runner.xcworkspace` trong Xcode → chọn Team → Product → Archive → Distribute (TestFlight / App Store).
+
+### Lưu ý khi đưa lên store
+
+- Không dùng logo / tên thương hiệu Highlands, Phúc Long... làm icon hay tên app. App tự giới thiệu là ứng dụng tổng hợp ưu đãi
+  của bên thứ ba, không liên kết với các thương hiệu (Apple guideline 5.2, Google Play "Impersonation").
+- Màn chi tiết đã có dòng nhắc kiểm tra thể lệ ở trang gốc và nút mở trang gốc.
+- Thay icon mặc định của Flutter (`app/android/app/src/main/res/mipmap-*`, `app/ios/Runner/Assets.xcassets/AppIcon.appiconset`).
+
+## Mở rộng
+
+**Thêm quán**: thêm một `Brand` vào `Brands.all` trong `packages/deal_core/lib/src/brands.dart`
+(id, tên, từ khoá không dấu, màu). Scraper, bộ lọc, thông báo tự nhận.
+
+**Thêm nguồn**: viết một lớp `PromoSource` trong `scraper/lib/src/sources/` (xem `skyjoy.dart` là ví dụ ngắn nhất),
+dùng `buildDeals(...)` để đọc nội dung, thêm vào danh sách trong `scraper/bin/scrape.dart`, thêm test với file mẫu trong
+`scraper/test/fixtures/`. Kiểm tra `robots.txt` của trang trước.
+
+**Sửa cách đọc deal**: `packages/deal_core/lib/src/parser.dart`. Gặp câu chữ mới đọc sai → thêm vào
+`packages/deal_core/test/parser_test.dart` trước rồi sửa.

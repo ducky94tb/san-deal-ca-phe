@@ -1,0 +1,27 @@
+{
+ "version": 1,
+ "generatedAt": "2026-11-28T17:23:58.669858Z",
+ "deals": [
+  {
+   "id": "momo:8851:highlands",
+   "brand": "highlands",
+   "source": "momo",
+   "title": "Highlands Coffee: Mua 1 tặng 1 Phin Sữa Đá cực hời khi thanh toán Ví Trả Sau!",
+   "summary": "Cuối tuần hẹn Highlands thêm vui với ưu đãi Mua 1 tặng 1 Phin Sữa Đá. Áp dụng Thứ 6, Thứ 7 và Chủ nhật khi thanh toán bằng Ví Trả Sau trên MoMo, từ 15/06-31/12. Lên kèo ngay!",
+   "url": "https://www.momo.vn/tin-tuc/khuyen-mai/highlands-coffee-mua-1-tang-1-phin-sua-da-cuc-hoi-8851",
+   "imageUrl": "https://homepage.momocdn.net/blogscontents/eps_260615_hlc_vts_webview_770x370_2-260615171638.jpg",
+   "type": "bogo",
+   "codes": [
+    "VTSCF29",
+    "VTSCF35"
+   ],
+   "payments": [
+    "momoPayLater"
+   ],
+   "validFrom": "2026-06-15",
+   "validTo": "2026-12-31",
+   "publishedAt": "2026-06-15T00:00:00.000",
+   "firstSeenAt": "2026-11-29T00:23:58.669858"
+  }
+ ]
+}

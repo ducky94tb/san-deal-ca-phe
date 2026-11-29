@@ -1,0 +1,11 @@
+name: deal_core
+description: Shared deal model, brand registry and Vietnamese promo text parser.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0

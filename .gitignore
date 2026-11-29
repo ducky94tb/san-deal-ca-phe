@@ -1,0 +1,15 @@
+.dart_tool/
+.packages
+build/
+public/
+.DS_Store
+*.iml
+.idea/
+
+# Secrets
+android/key.properties
+*.jks
+*.keystore
+**/GoogleService-Info.plist
+**/google-services.json
+*service-account*.json

@@ -1,0 +1,17 @@
+name: deal_scraper
+description: Collects coffee-chain promos from public pages and publishes deals.json.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  deal_core:
+    path: ../packages/deal_core
+  googleapis_auth: ^2.0.0
+  http: ^1.2.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0
