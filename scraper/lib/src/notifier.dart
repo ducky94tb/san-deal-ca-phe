@@ -29,7 +29,10 @@ Map<String, Object?> fcmMessage(Deal d, {String titlePrefix = ''}) {
         'body': lines.join('\n'),
       },
       'data': {'dealId': d.id},
-      'android': {'priority': 'high'},
+      'android': {
+        'priority': 'high',
+        'notification': {'channel_id': hotDealsChannelId},
+      },
       'apns': {
         'payload': {
           'aps': {'sound': 'default'},

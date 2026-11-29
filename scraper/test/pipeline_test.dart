@@ -50,5 +50,7 @@ void main() {
     final n = (msg['message'] as Map)['notification'] as Map;
     expect(n['title'], 'Highlands Coffee · Mua 1 tặng 1');
     expect(n['body'], contains('HSD: 31/12/2026'));
+    final android = (msg['message'] as Map)['android'] as Map;
+    expect((android['notification'] as Map)['channel_id'], 'hot_deals');
   });
 }

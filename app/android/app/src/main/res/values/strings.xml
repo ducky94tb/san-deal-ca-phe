@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Must match hotDealsChannelId in packages/deal_core/lib/src/topics.dart -->
+    <string name="hot_deals_channel_id" translatable="false">hot_deals</string>
+    <string name="hot_deals_channel_name">Deal hời</string>
+    <string name="hot_deals_channel_description">Báo khi có deal hời mới ở các quán bạn theo dõi</string>
+</resources>
