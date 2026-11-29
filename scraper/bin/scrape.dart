@@ -18,13 +18,15 @@ Collects promos and writes the deals feed.
   --refresh             re-read pages even for deals already in the feed
   --notify              push new hot deals via FCM; needs FCM_SERVICE_ACCOUNT
                         (service-account JSON). Skipped on the very first run.
+  --push-test           also push the top hot deal in the feed, marked "[Thử]",
+                        to check phones receive notifications (needs the same env)
 ''';
 
 Future<void> main(List<String> args) async {
   String? out, previousArg;
   var sourceNames = ['momo', 'vpbank', 'skyjoy'];
   final seeds = <String>[];
-  var refresh = false, notify = false;
+  var refresh = false, notify = false, pushTest = false;
   for (var i = 0; i < args.length; i++) {
     String next() => i + 1 < args.length ? args[++i] : _die('${args[i]} needs a value');
     switch (args[i]) {
@@ -45,6 +47,8 @@ Future<void> main(List<String> args) async {
         refresh = true;
       case '--notify':
         notify = true;
+      case '--push-test':
+        pushTest = true;
       case '-h' || '--help':
         stdout.write(usage);
         return;
@@ -89,10 +93,19 @@ Future<void> main(List<String> args) async {
   if (notify && hot.isNotEmpty) {
     await _notify(hot, firstRun: previous == null);
   }
+  if (pushTest) {
+    final top = result.feed.deals.where(isHot).take(1).toList();
+    if (top.isEmpty) {
+      stdout.writeln('Push test: no hot deal in the feed to send.');
+    } else {
+      await _notify(top, firstRun: false, titlePrefix: '[Thử] ');
+    }
+  }
   if (result.errors.length == sources.length) exit(1);
 }
 
-Future<void> _notify(List<Deal> hot, {required bool firstRun}) async {
+Future<void> _notify(List<Deal> hot,
+    {required bool firstRun, String titlePrefix = ''}) async {
   if (firstRun) {
     stdout.writeln('First run: not sending ${hot.length} push(es).');
     return;
@@ -105,7 +118,7 @@ Future<void> _notify(List<Deal> hot, {required bool firstRun}) async {
   final fcm = await FcmNotifier.fromServiceAccountJson(json);
   for (final d in hot) {
     try {
-      await fcm.send(d);
+      await fcm.send(d, titlePrefix: titlePrefix);
       stdout.writeln('Pushed ${d.id}');
     } catch (e) {
       stderr.writeln('Push failed for ${d.id}: $e');

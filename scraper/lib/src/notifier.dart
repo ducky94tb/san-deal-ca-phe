@@ -14,7 +14,7 @@ String fcmCondition(Deal d) {
   return '$brand && ($any)';
 }
 
-Map<String, Object?> fcmMessage(Deal d) {
+Map<String, Object?> fcmMessage(Deal d, {String titlePrefix = ''}) {
   final brand = d.brand?.name ?? d.brandId;
   final lines = [
     d.title,
@@ -25,7 +25,7 @@ Map<String, Object?> fcmMessage(Deal d) {
     'message': {
       'condition': fcmCondition(d),
       'notification': {
-        'title': '$brand · ${dealHeadline(d)}',
+        'title': '$titlePrefix$brand · ${dealHeadline(d)}',
         'body': lines.join('\n'),
       },
       'data': {'dealId': d.id},
@@ -55,11 +55,11 @@ class FcmNotifier {
   final http.Client _client;
   final String _projectId;
 
-  Future<void> send(Deal d) async {
+  Future<void> send(Deal d, {String titlePrefix = ''}) async {
     final res = await _client.post(
       Uri.parse('https://fcm.googleapis.com/v1/projects/$_projectId/messages:send'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(fcmMessage(d)),
+      body: jsonEncode(fcmMessage(d, titlePrefix: titlePrefix)),
     );
     if (res.statusCode != 200) {
       throw Exception('FCM ${res.statusCode}: ${res.body}');

@@ -3,7 +3,12 @@ name: Scrape deals
 on:
   schedule:
     - cron: "*/30 * * * *" # every 30 minutes (GitHub may delay runs a little)
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      push_test:
+        description: "Gửi thử 1 thông báo (deal hời đứng đầu) để kiểm tra điện thoại nhận được"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -37,7 +42,9 @@ jobs:
         env:
           # Firebase service-account JSON; leave the secret unset to skip pushes.
           FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
-        run: dart run bin/scrape.dart --out ../public/deals.json --seed-file seeds.txt --notify
+        run: >-
+          dart run bin/scrape.dart --out ../public/deals.json --seed-file seeds.txt --notify
+          ${{ inputs.push_test && '--push-test' || '' }}
 
       - name: Publish to gh-pages
         working-directory: public
