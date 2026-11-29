@@ -77,18 +77,26 @@ flutter run --dart-define=DEALS_URL=https://<user>.github.io/<repo>/deals.json
 
 ### 3. Thông báo đẩy (Firebase Cloud Messaging)
 
-1. Tạo project trên [Firebase console](https://console.firebase.google.com).
-2. Trong `app/`:
+Đã có: project Firebase [`san-deal-ca-phe`](https://console.firebase.google.com/project/san-deal-ca-phe/overview),
+app Android và iOS (`vn.sandeal.sandeal`) đã đăng ký, cấu hình nằm trong `app/lib/firebase_options.dart`.
+Đổi bundle id thì đăng ký lại app và tạo lại file này (`flutterfire configure`).
+
+Còn phải làm (cần tài khoản của bạn):
+
+1. **Khoá cho scraper gửi push** —
+   [Service accounts](https://console.firebase.google.com/project/san-deal-ca-phe/settings/serviceaccounts/adminsdk)
+   → **Generate new private key** → tải file JSON về, rồi:
    ```bash
-   dart pub global activate flutterfire_cli
-   flutterfire configure --platforms=android,ios
+   gh secret set FCM_SERVICE_ACCOUNT --repo ducky94tb/san-deal-ca-phe < ~/Downloads/<tên-file>.json
    ```
-   Lệnh này ghi đè `app/lib/firebase_options.dart` (bản hiện tại là placeholder, push tắt).
-3. iOS: tạo **APNs Auth Key** (Apple Developer → Keys) rồi tải lên Firebase → Project settings → Cloud Messaging.
-   Trong Xcode, target Runner đã có `Runner.entitlements` (`aps-environment`); bật capability **Push Notifications** cho App ID.
-   Khi phát hành App Store đổi `aps-environment` thành `production`.
-4. Firebase → Project settings → Service accounts → **Generate new private key**.
-   Dán toàn bộ nội dung JSON vào GitHub repo → Settings → Secrets → Actions → secret `FCM_SERVICE_ACCOUNT`.
+   Xong thì xoá file JSON đã tải. Không commit file này.
+2. **iOS**: tạo **APNs Auth Key** (Apple Developer → Certificates, IDs & Profiles → Keys, tick Apple Push Notifications service),
+   tải lên Firebase → Project settings → Cloud Messaging → Apple app configuration.
+   Trong Xcode bật capability **Push Notifications** cho App ID; target Runner đã có `Runner.entitlements` (`aps-environment`).
+   Khi phát hành App Store đổi `aps-environment` thành `production`. Android không cần bước này.
+
+**Gửi thử**: GitHub → Actions → **Scrape deals** → Run workflow → tick *push_test*. Điện thoại đang theo dõi quán và có ví/thẻ
+phù hợp sẽ nhận thông báo "[Thử] …" cho deal hời đứng đầu feed.
 
 App tự đăng ký topic theo cài đặt: `hot_<quán>` và `pay_<ví/thẻ bạn có>`. Scraper gửi mỗi deal hời mới tới
 "`hot_<quán>` **và** một trong các ví/thẻ deal yêu cầu", nên bạn chỉ nhận deal mình dùng được.
