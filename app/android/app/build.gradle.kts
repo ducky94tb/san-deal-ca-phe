@@ -7,11 +7,26 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing: create android/key.properties (see README). Without it,
-// release builds fall back to the debug key so `flutter run --release` works.
+// Release signing, first match wins:
+//   1. env RELEASE_KEYSTORE_FILE / _PASSWORD, RELEASE_KEY_ALIAS / _PASSWORD (CI)
+//   2. android/key.properties
+//   3. ~/.sandeal/keystore.properties (made by the release-key setup script)
+// Without any, release builds use the debug key: fine for `flutter run
+// --release`, but such APKs can never update a GitHub/Play release.
 val keystoreProperties = Properties().apply {
-    val f = rootProject.file("key.properties")
-    if (f.exists()) load(FileInputStream(f))
+    val env = System.getenv()
+    if (!env["RELEASE_KEYSTORE_FILE"].isNullOrBlank()) {
+        setProperty("storeFile", env["RELEASE_KEYSTORE_FILE"])
+        setProperty("storePassword", env["RELEASE_KEYSTORE_PASSWORD"] ?: "")
+        setProperty("keyAlias", env["RELEASE_KEY_ALIAS"] ?: "release")
+        setProperty("keyPassword", env["RELEASE_KEY_PASSWORD"] ?: "")
+    } else {
+        val f = listOf(
+            rootProject.file("key.properties"),
+            file("${System.getProperty("user.home")}/.sandeal/keystore.properties"),
+        ).firstOrNull { it.exists() }
+        if (f != null) FileInputStream(f).use { load(it) }
+    }
 }
 
 android {

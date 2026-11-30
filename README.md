@@ -107,6 +107,32 @@ Push dùng ngưỡng mặc định 20k; ngưỡng trong app chỉ ảnh hưởng
 Bundle id / applicationId: `vn.sandeal.sandeal` — đổi thành id của bạn trước khi phát hành
 (`app/android/app/build.gradle.kts`, Xcode → Runner → Signing & Capabilities).
 
+### Release trên GitHub (APK cài trực tiếp)
+
+Đẩy tag `vX.Y.Z` → workflow `release.yml` chạy test, build APK ký bằng **khoá release**, kiểm tra chữ ký,
+rồi tạo GitHub Release kèm `SanDeal-vX.Y.Z.apk`. Lời nhắn của tag là ghi chú phát hành.
+`versionCode` = MAJOR·10000 + MINOR·100 + PATCH nên tag sau luôn cài đè được tag trước.
+
+**Một lần duy nhất — tạo khoá release và đưa lên GitHub Secrets:**
+
+```bash
+bash scripts/setup-release-signing.sh .sandeal "San Deal" ducky94tb/san-deal-ca-phe
+```
+
+Script tạo `~/.sandeal/release.jks` + `keystore.properties` (ngoài repo, quyền 600) và đặt 4 secret
+`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD` qua stdin.
+**Sao lưu thư mục `~/.sandeal/`**: mất khoá thì mọi người đã cài phải gỡ app rồi cài lại, không cập nhật được nữa.
+Không bao giờ tạo lại khoá. Build release trên máy bạn cũng tự dùng khoá này.
+
+**Mỗi lần phát hành:**
+
+```bash
+git tag -a v1.0.1 -m "- Ghi chú thay đổi"
+git push origin v1.0.1
+```
+
+APK ký bằng debug key (build trên máy chưa có khoá) không cài đè được bản release: gỡ app một lần rồi cài bản từ GitHub.
+
 ### Android (Google Play, phí đăng ký 25 USD một lần)
 
 ```bash

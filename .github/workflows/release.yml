@@ -1,0 +1,91 @@
+# Builds a signed Android APK and publishes a GitHub Release when a version
+# tag is pushed:
+#   git tag -a v1.0.0 -m "- Ghi chú phát hành"   (tag message = release notes)
+#   git push origin v1.0.0
+# Needs the release-key secrets (see README, "Release trên GitHub").
+name: Release
+
+env:
+  APK_PREFIX: SanDeal          # asset name: SanDeal-vX.Y.Z.apk
+  SIGNER_CN: "CN=San Deal"     # must match -dname of the release key
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # for the annotated tag message
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.8 # same as local development (see test.yml)
+          channel: stable
+
+      - uses: dart-lang/setup-dart@v1
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::Missing secret RELEASE_KEYSTORE_BASE64"; exit 1; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "RELEASE_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Version from tag
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          IFS=. read -r MA MI PA <<< "$V"
+          echo "BUILD_NAME=$V" >> "$GITHUB_ENV"
+          echo "BUILD_NUMBER=$((MA * 10000 + MI * 100 + PA))" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: |
+          (cd packages/deal_core && dart pub get && dart test)
+          (cd scraper && dart pub get && dart test)
+          (cd app && flutter pub get && flutter analyze && flutter test)
+
+      - name: Build APK
+        working-directory: app
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: flutter build apk --release --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+
+      - name: Check the APK is signed with the release key
+        run: |
+          APK=app/build/app/outputs/flutter-apk/app-release.apk
+          test -f "$APK" || { echo "::error::Release APK missing"; exit 1; }
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" | tee signer.txt
+          grep -q "$SIGNER_CN" signer.txt || { echo "::error::APK not signed with the release key"; exit 1; }
+          cp "$APK" "${APK_PREFIX}-${GITHUB_REF_NAME}.apk"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # checkout turns the annotated tag into a lightweight one; fetch the real tag for its message.
+          git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          NOTES=$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | sed '/-----BEGIN PGP SIGNATURE-----/,$d')
+          [ -n "$(echo "$NOTES" | tr -d '[:space:]')" ] || NOTES="${APK_PREFIX} ${GITHUB_REF_NAME}"
+          gh release create "$GITHUB_REF_NAME" "${APK_PREFIX}-${GITHUB_REF_NAME}.apk" \
+            --title "Săn Deal Cà Phê ${GITHUB_REF_NAME}" --notes "$NOTES" --verify-tag
