@@ -19,6 +19,33 @@ Set<String> topicsFor(Settings s) => s.notify
       }
     : {};
 
+/// The part of FCM that [PushService] needs; faked in tests.
+abstract class TopicMessaging {
+  /// True unless the user denied notifications.
+  Future<bool> requestPermission();
+  Future<void> subscribe(String topic);
+  Future<void> unsubscribe(String topic);
+
+  /// Fires when FCM issues this phone a new token. Topic subscriptions belong
+  /// to the token, so a new token starts with none.
+  Stream<String> get tokenRefresh;
+}
+
+class _Fcm implements TopicMessaging {
+  final _fm = FirebaseMessaging.instance;
+
+  @override
+  Future<bool> requestPermission() async =>
+      (await _fm.requestPermission()).authorizationStatus !=
+      AuthorizationStatus.denied;
+  @override
+  Future<void> subscribe(String topic) => _fm.subscribeToTopic(topic);
+  @override
+  Future<void> unsubscribe(String topic) => _fm.unsubscribeFromTopic(topic);
+  @override
+  Stream<String> get tokenRefresh => _fm.onRegistered;
+}
+
 /// Firebase Cloud Messaging, when Firebase is configured (see
 /// firebase_options.dart). Without it every method is a no-op.
 class PushService {
@@ -26,7 +53,11 @@ class PushService {
 
   static const _kTopics = 'push.topics.v1';
   final SharedPreferences _prefs;
-  bool available = false;
+  TopicMessaging? _messaging;
+  StreamSubscription<String>? _tokenSub;
+  Settings? _last;
+
+  bool get available => _messaging != null;
 
   /// Deal ids from tapped notifications.
   final _opened = StreamController<String>.broadcast();
@@ -44,7 +75,7 @@ class PushService {
       debugPrint('Push off: $e');
       return;
     }
-    available = true;
+    attach(_Fcm());
     final fm = FirebaseMessaging.instance;
     await fm.setForegroundNotificationPresentationOptions(
         alert: true, badge: true, sound: true);
@@ -54,27 +85,39 @@ class PushService {
     if (initial != null) _open(initial);
   }
 
+  /// Uses [m] for topics, and re-subscribes whenever its token changes.
+  @visibleForTesting
+  void attach(TopicMessaging m) {
+    _messaging = m;
+    _tokenSub?.cancel();
+    _tokenSub = m.tokenRefresh.listen((_) {
+      final s = _last;
+      if (s != null) sync(s);
+    });
+  }
+
   void _open(RemoteMessage m) {
     final id = m.data['dealId'];
     if (id is String) _opened.add(id);
   }
 
-  /// Subscribes/unsubscribes so the phone follows exactly [topicsFor].
+  /// Makes the phone follow exactly [topicsFor]. Every wanted topic is
+  /// subscribed each time, not only new ones: FCM can drop subscriptions
+  /// (new token, reinstall) without the app knowing, and subscribing to a
+  /// topic the phone already follows is harmless.
   Future<void> sync(Settings s) async {
-    if (!available) return;
-    final fm = FirebaseMessaging.instance;
-    if (s.notify) {
-      final perm = await fm.requestPermission();
-      if (perm.authorizationStatus == AuthorizationStatus.denied) return;
-    }
+    final m = _messaging;
+    if (m == null) return;
+    _last = s;
+    if (s.notify && !await m.requestPermission()) return;
     final want = topicsFor(s);
-    final have = (_prefs.getStringList(_kTopics) ?? const <String>[]).toSet();
+    final had = (_prefs.getStringList(_kTopics) ?? const <String>[]).toSet();
     try {
-      for (final t in want.difference(have)) {
-        await fm.subscribeToTopic(t);
+      for (final t in want) {
+        await m.subscribe(t);
       }
-      for (final t in have.difference(want)) {
-        await fm.unsubscribeFromTopic(t);
+      for (final t in had.difference(want)) {
+        await m.unsubscribe(t);
       }
       await _prefs.setStringList(_kTopics, want.toList());
     } catch (e) {
