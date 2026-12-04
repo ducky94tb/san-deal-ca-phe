@@ -17,9 +17,25 @@ GitHub Actions (30 phút/lần)                         Điện thoại
 │  • VPBank, Techcombank, ACB   │  GitHub Pages    │  • chi tiết, copy mã │
 │  • VNPAY, SkyJoy              │                  │  • tự thêm deal      │
 │ → đọc hiểu bằng deal_core     │  FCM push        │  • nhận thông báo    │
-│ → deal hời mới → push         │ ───────────────▶ │                      │
+│ → deal hời mới → push         │ ───────────────▶ │  • lưu deal, nhắc HSD│
+│                               │                  │  • đếm tiền tiết kiệm│
+│                               │  deals.json      │  • widget màn hình   │
+│                               │ ───────────────▶ │    chính (3 giờ/lần) │
 └───────────────────────────────┘                  └──────────────────────┘
 ```
+
+**Trên điện thoại, không cần server:**
+
+- **Lưu deal** (biểu tượng lưu ở màn chi tiết, tab *Đã lưu*). Deal đã lưu giữ nguyên bản chụp, nên vẫn xem được khi
+  feed không còn deal đó. Bật *Nhắc deal đã lưu sắp hết hạn* trong Cài đặt (mặc định bật) thì app đặt thông báo cục bộ
+  lúc 9 giờ sáng ngày trước HSD.
+- **Tôi đã dùng**: ở màn chi tiết, app điền sẵn số tiền ước tính (`estimatedSaving`: số tiền giảm, mức giảm tối đa,
+  hoặc giá ly thường của quán — `Brand.typicalPrice`), bạn sửa nếu cần. Tab *Tiết kiệm* cộng theo tháng và tạo ảnh
+  tổng kết để chia sẻ.
+- **Widget "Deal hôm nay"** (Android 3×2, iOS nhỏ/vừa): deal đầu tiên trong feed hợp với quán, ví/thẻ bạn chọn.
+  App ghi bộ lọc vào vùng dữ liệu chung (`home_widget`, App Group `group.vn.sandeal.sandeal` trên iOS); widget tự tải
+  `deals.json` mỗi 3 giờ (Android: WorkManager, iOS: WidgetKit timeline), bấm vào mở đúng deal (`sandeal://deal/<id>`).
+  Thêm target widget iOS vào dự án Xcode bằng `ruby scripts/add_ios_widget.rb` (đã chạy, chỉ cần khi tạo lại dự án).
 
 | Thư mục | Nội dung |
 |---|---|

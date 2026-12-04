@@ -37,6 +37,15 @@ Mua 1 tặng 1, miễn phí đồ uống, giảm từ 20k (tuỳ chỉnh 20k / 3
 ĐỌC SẴN THỂ LỆ
 Mỗi deal ghi rõ loại ưu đãi, mức giảm, đơn tối thiểu, mã, hạn dùng và ví/thẻ áp dụng. Sao chép mã một chạm, mở trang gốc để xem thể lệ đầy đủ.
 
+LƯU DEAL, NHẮC TRƯỚC HẠN
+Lưu deal muốn dùng, app nhắc bạn lúc 9 giờ sáng ngày trước khi hết hạn.
+
+ĐẾM TIỀN TIẾT KIỆM
+Bấm "Tôi đã dùng" sau mỗi lần dùng deal, xem tháng này bạn tiết kiệm được bao nhiêu và chia sẻ ảnh tổng kết.
+
+WIDGET MÀN HÌNH CHÍNH
+Thêm widget "Deal hôm nay" để thấy deal tốt nhất bạn dùng được ngay khi mở điện thoại.
+
 TỰ THÊM DEAL
 Thấy deal trong app của quán hay ứng dụng giao đồ ăn? Dán nội dung vào Săn Deal, app tự đọc loại deal, số tiền, mã và hạn dùng.
 
@@ -44,7 +53,7 @@ CẬP NHẬT LIÊN TỤC
 Danh sách được làm mới mỗi 30 phút từ các trang khuyến mãi công khai.
 
 KHÔNG TÀI KHOẢN, KHÔNG QUẢNG CÁO
-Không cần đăng ký. Cài đặt của bạn chỉ nằm trên điện thoại.
+Không cần đăng ký. Cài đặt, deal đã lưu và số tiền tiết kiệm chỉ nằm trên điện thoại.
 
 Lưu ý: Săn Deal là ứng dụng độc lập, tổng hợp các ưu đãi được đăng công khai; không bán voucher và không liên kết với các thương hiệu, ví điện tử hay ngân hàng được nhắc đến. Tên và nhãn hiệu thuộc về chủ sở hữu. Thể lệ có thể thay đổi, hãy kiểm tra ở trang gốc trước khi dùng.
 ```
@@ -66,6 +75,8 @@ Gợi ý 5 ảnh, mỗi ảnh một câu chú thích:
 3. Thông báo deal hời — "Mua 1 tặng 1? Báo ngay"
 4. Chi tiết deal + mã — "Sao chép mã, xem hạn dùng một chạm"
 5. Thêm deal bằng cách dán — "Dán nội dung, app tự đọc"
+6. Tab Tiết kiệm — "Tháng này bạn tiết kiệm bao nhiêu?"
+7. Widget trên màn hình chính — "Deal hời ngay trên màn hình chính"
 
 ## Google Play – Data safety
 
@@ -102,6 +113,9 @@ How to review:
 1. On first launch, pick shops and payment methods (any), allow notifications.
 2. The list shows current promotions; tap one to see the code, validity and a link to the original page.
 3. "Thêm deal" lets users paste a promotion text they found elsewhere; the app parses it on device.
+4. In a deal, the bookmark icon saves it (tab "Đã lưu") and schedules a local reminder the day before it ends;
+   "Tôi đã dùng" records an estimated saving, totalled per month in tab "Tiết kiệm" with a shareable image.
+5. Home-screen widget "Deal hôm nay" (small and medium) shows the best current deal; tapping it opens that deal.
 
 Each deal shows only a short summary and links to the original public page for the full terms.
 The app states in onboarding and in Settings → Giới thiệu that it is not affiliated with the brands mentioned.

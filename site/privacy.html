@@ -22,8 +22,12 @@
   <ul>
     <li>Cài đặt: quán bạn theo dõi, ví/thẻ bạn có, mức "deal hời", lựa chọn thông báo.</li>
     <li>Deal bạn tự thêm bằng cách dán nội dung.</li>
+    <li>Deal bạn đã lưu, và những lần bạn bấm "Tôi đã dùng" cùng số tiền bạn nhập (bộ đếm tiết kiệm).</li>
     <li>Bản lưu danh sách deal để xem khi không có mạng.</li>
   </ul>
+  <p>Nhắc deal đã lưu sắp hết hạn là thông báo do chính điện thoại đặt lịch, không qua máy chủ nào.
+    Widget màn hình chính tự tải danh sách deal công khai (cùng tệp app tải) và không gửi gì đi.
+    Ảnh tổng kết tiết kiệm chỉ được chia sẻ khi bạn bấm "Chia sẻ" và chọn nơi gửi.</p>
   <p>Gỡ app là xoá hết những dữ liệu này.</p>
 
   <h2>Dữ liệu gửi đi và lý do</h2>
@@ -72,7 +76,8 @@
 
   <h2 lang="en">Summary in English</h2>
   <p lang="en" class="muted">Săn Deal has no accounts and collects no name, contact details or location.
-    Settings and hand-added deals stay on the device. The app sends its Firebase Cloud Messaging token and the
+    Settings, hand-added and saved deals, and the savings you record stay on the device; expiry reminders are
+    scheduled locally and the home-screen widget only downloads the public deal list. The app sends its Firebase Cloud Messaging token and the
     topics it follows (shops and payment methods) to Google to deliver deal notifications. If "Gửi thống kê ẩn danh"
     (anonymous statistics) is on, crash reports (Firebase Crashlytics) and usage events (Google Analytics for Firebase)
     are sent with a random installation ID. No ads, no tracking across apps, no sale of data.</p>
