@@ -8,7 +8,7 @@ import 'firebase_options.dart';
 import 'push.dart';
 import 'reminders.dart';
 import 'screens/deal_detail_screen.dart';
-import 'screens/deals_screen.dart';
+import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'state.dart';
 import 'telemetry.dart';
@@ -165,7 +165,7 @@ class _SanDealAppState extends State<SanDealApp> with WidgetsBindingObserver {
         debugShowCheckedModeBanner: false,
         home: Builder(
           builder: (context) => AppScope.state(context).settings.onboarded
-              ? const DealsScreen()
+              ? const HomeScreen()
               : const OnboardingScreen(),
         ),
       ),

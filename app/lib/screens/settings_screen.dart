@@ -77,6 +77,12 @@ class SettingsScreen extends StatelessWidget {
           value: s.notify,
           onChanged: push.available ? (v) => save(s.copyWith(notify: v)) : null,
         ),
+        SwitchListTile(
+          title: const Text('Nhắc deal đã lưu sắp hết hạn'),
+          subtitle: const Text('Một lần, lúc 9 giờ sáng ngày trước hạn'),
+          value: s.remindSaved,
+          onChanged: (v) => save(s.copyWith(remindSaved: v)),
+        ),
         header('Quán theo dõi'),
         for (final b in Brands.all)
           CheckboxListTile(

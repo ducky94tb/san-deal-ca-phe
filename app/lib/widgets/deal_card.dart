@@ -49,6 +49,10 @@ class DealCard extends StatelessWidget {
                           const Pill('Mới', color: Colors.blue, strong: true),
                           const SizedBox(width: 4),
                         ],
+                        if (state.isSaved(deal.id)) ...[
+                          Icon(Icons.bookmark, size: 16, color: color),
+                          const SizedBox(width: 4),
+                        ],
                         if (hot && !ended)
                           const Pill('Hời',
                               color: Color(0xFFE8590C),

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../reminders.dart';
 import '../ui.dart';
+import '../widgets/used_dialog.dart';
 
 class DealDetailScreen extends StatelessWidget {
   const DealDetailScreen({super.key, required this.deal});
@@ -41,6 +43,11 @@ class DealDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(brandName(deal.brandId)),
         actions: [
+          IconButton(
+            tooltip: state.isSaved(deal.id) ? 'Bỏ lưu' : 'Lưu deal',
+            icon: Icon(state.isSaved(deal.id) ? Icons.bookmark : Icons.bookmark_border),
+            onPressed: () => _toggleSaved(context),
+          ),
           if (deal.source == DealSource.manual)
             IconButton(
               tooltip: 'Xoá deal',
@@ -121,6 +128,23 @@ class DealDetailScreen extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.check_circle_outline),
+                label: const Text('Tôi đã dùng'),
+                onPressed: () => _markUsed(context),
+              ),
+            ),
+            if (state.timesUsed(deal.id) > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Center(
+                  child: Text('Đã dùng ${state.timesUsed(deal.id)} lần',
+                      style: theme.textTheme.bodySmall),
+                ),
+              ),
+            const SizedBox(height: 8),
             Text(
               'Thể lệ có thể thay đổi; luôn kiểm tra ở trang gốc trước khi dùng.',
               style: theme.textTheme.bodySmall,
@@ -129,6 +153,45 @@ class DealDetailScreen extends StatelessWidget {
         ),
       ]),
     );
+  }
+}
+
+extension on DealDetailScreen {
+  Future<void> _toggleSaved(BuildContext context) async {
+    final state = AppScope.state(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final reminders = AppScope.remindersOf(context);
+    final telemetry = AppScope.telemetryOf(context);
+    final saving = !state.isSaved(deal.id);
+    await state.toggleSaved(deal);
+    if (!saving) return;
+    telemetry.dealSaved(deal);
+    final remind =
+        state.settings.remindSaved && reminderTime(deal, state.now) != null;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+          content: Text(remind
+              ? 'Đã lưu. Sẽ nhắc bạn 1 ngày trước hạn.'
+              : 'Đã lưu.')));
+    if (remind) await reminders?.ensurePermission();
+  }
+
+  Future<void> _markUsed(BuildContext context) async {
+    final state = AppScope.state(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final telemetry = AppScope.telemetryOf(context);
+    final amount = await showUsedDialog(context, deal);
+    if (amount == null) return;
+    final entry = await state.addUsed(deal, amount);
+    telemetry.dealUsed(deal);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text('Đã cộng ${formatVnd(amount)}'),
+        action: SnackBarAction(
+            label: 'Hoàn tác', onPressed: () => state.removeUsed(entry.id)),
+      ));
   }
 }
 
