@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'deals_screen.dart';
 import 'saved_screen.dart';
+import 'savings_screen.dart';
 
 /// The app's tabs: all deals, saved deals, and savings.
 class HomeScreen extends StatefulWidget {
@@ -19,7 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
         body: IndexedStack(index: _tab, children: const [
           DealsScreen(),
           SavedScreen(),
-          Center(child: Text('Tiết kiệm')),
+          SavingsScreen(),
         ]),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _tab,
