@@ -4,4 +4,7 @@
     <string name="hot_deals_channel_id" translatable="false">hot_deals</string>
     <string name="hot_deals_channel_name">Deal hời</string>
     <string name="hot_deals_channel_description">Báo khi có deal hời mới ở các quán bạn theo dõi</string>
+    <string name="widget_label">Deal hôm nay</string>
+    <string name="widget_empty">Chưa có deal hợp với bạn</string>
+    <string name="widget_description">Deal tốt nhất hôm nay bạn dùng được</string>
 </resources>

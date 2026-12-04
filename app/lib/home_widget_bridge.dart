@@ -28,9 +28,12 @@ class HomeWidgetStore implements WidgetStore {
   Future<void> save(String key, String value) =>
       HomeWidget.saveWidgetData<String>(key, value);
 
+  /// The Kotlin package (vn.sandeal.san_deal) differs from the application
+  /// id (vn.sandeal.sandeal), so the provider is named in full.
   @override
-  Future<void> update() =>
-      HomeWidget.updateWidget(androidName: 'DealWidgetProvider', iOSName: 'DealWidget');
+  Future<void> update() => HomeWidget.updateWidget(
+      qualifiedAndroidName: 'vn.sandeal.san_deal.DealWidgetProvider',
+      iOSName: 'DealWidget');
 }
 
 /// Gives the widgets the user's filters, so they can pick from a feed they
