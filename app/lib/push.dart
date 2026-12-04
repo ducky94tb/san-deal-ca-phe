@@ -1,12 +1,10 @@
 import 'dart:async';
 
 import 'package:deal_core/deal_core.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'firebase_options.dart';
 import 'state.dart';
 
 /// The topics a phone with [s] should follow: the hot deals of each followed
@@ -46,8 +44,8 @@ class _Fcm implements TopicMessaging {
   Stream<String> get tokenRefresh => _fm.onRegistered;
 }
 
-/// Firebase Cloud Messaging, when Firebase is configured (see
-/// firebase_options.dart). Without it every method is a no-op.
+/// Firebase Cloud Messaging. Until [init] runs (only when Firebase started)
+/// every method is a no-op.
 class PushService {
   PushService(this._prefs);
 
@@ -67,14 +65,8 @@ class PushService {
   final _foreground = StreamController<RemoteMessage>.broadcast();
   Stream<RemoteMessage> get foregroundMessages => _foreground.stream;
 
+  /// Call after Firebase.initializeApp succeeded.
   Future<void> init() async {
-    try {
-      await Firebase.initializeApp(
-          options: DefaultFirebaseOptions.currentPlatform);
-    } catch (e) {
-      debugPrint('Push off: $e');
-      return;
-    }
     attach(_Fcm());
     final fm = FirebaseMessaging.instance;
     await fm.setForegroundNotificationPresentationOptions(
@@ -90,10 +82,14 @@ class PushService {
   void attach(TopicMessaging m) {
     _messaging = m;
     _tokenSub?.cancel();
-    _tokenSub = m.tokenRefresh.listen((_) {
-      final s = _last;
-      if (s != null) sync(s);
-    });
+    _tokenSub = m.tokenRefresh.listen((_) => _resync());
+    // Settings chosen before FCM was ready (first-run screen).
+    _resync();
+  }
+
+  void _resync() {
+    final s = _last;
+    if (s != null) sync(s);
   }
 
   void _open(RemoteMessage m) {
@@ -106,9 +102,9 @@ class PushService {
   /// (new token, reinstall) without the app knowing, and subscribing to a
   /// topic the phone already follows is harmless.
   Future<void> sync(Settings s) async {
+    _last = s;
     final m = _messaging;
     if (m == null) return;
-    _last = s;
     if (s.notify && !await m.requestPermission()) return;
     final want = topicsFor(s);
     final had = (_prefs.getStringList(_kTopics) ?? const <String>[]).toSet();

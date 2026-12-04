@@ -17,6 +17,8 @@ class Settings {
     this.notify = true,
     this.onlyHot = false,
     this.onlyUsable = true,
+    this.onboarded = false,
+    this.shareStats = true,
   });
 
   /// Payment methods the user has. Deals needing none of these are hidden
@@ -30,6 +32,12 @@ class Settings {
   final bool onlyHot;
   final bool onlyUsable;
 
+  /// The first-run screen was finished.
+  final bool onboarded;
+
+  /// Send anonymous usage events and crash reports.
+  final bool shareStats;
+
   static Settings get defaults => Settings(
         myPayments: PaymentMethod.values.toSet(),
         brands: Brands.all.map((b) => b.id).toSet(),
@@ -42,6 +50,8 @@ class Settings {
     bool? notify,
     bool? onlyHot,
     bool? onlyUsable,
+    bool? onboarded,
+    bool? shareStats,
   }) =>
       Settings(
         myPayments: myPayments ?? this.myPayments,
@@ -50,6 +60,8 @@ class Settings {
         notify: notify ?? this.notify,
         onlyHot: onlyHot ?? this.onlyHot,
         onlyUsable: onlyUsable ?? this.onlyUsable,
+        onboarded: onboarded ?? this.onboarded,
+        shareStats: shareStats ?? this.shareStats,
       );
 
   Map<String, Object?> toJson() => {
@@ -59,6 +71,8 @@ class Settings {
         'notify': notify,
         'onlyHot': onlyHot,
         'onlyUsable': onlyUsable,
+        'onboarded': onboarded,
+        'shareStats': shareStats,
       };
 
   factory Settings.fromJson(Map<String, Object?> j) {
@@ -77,6 +91,10 @@ class Settings {
       notify: j['notify'] as bool? ?? d.notify,
       onlyHot: j['onlyHot'] as bool? ?? d.onlyHot,
       onlyUsable: j['onlyUsable'] as bool? ?? d.onlyUsable,
+      // Settings saved before the first-run screen existed belong to people
+      // who already set the app up.
+      onboarded: j['onboarded'] as bool? ?? true,
+      shareStats: j['shareStats'] as bool? ?? d.shareStats,
     );
   }
 }

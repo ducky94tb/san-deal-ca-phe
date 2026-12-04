@@ -1,26 +1,10 @@
-import 'dart:async';
-
 import 'package:deal_core/deal_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:san_deal/push.dart';
 import 'package:san_deal/state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class FakeMessaging implements TopicMessaging {
-  final subscribed = <String>[];
-  final unsubscribed = <String>[];
-  final tokens = StreamController<String>.broadcast();
-  bool allowed = true;
-
-  @override
-  Future<bool> requestPermission() async => allowed;
-  @override
-  Future<void> subscribe(String topic) async => subscribed.add(topic);
-  @override
-  Future<void> unsubscribe(String topic) async => unsubscribed.add(topic);
-  @override
-  Stream<String> get tokenRefresh => tokens.stream;
-}
+import 'fakes.dart';
 
 void main() {
   final settings = Settings.defaults.copyWith(
@@ -70,6 +54,15 @@ void main() {
     fake.subscribed.clear();
 
     fake.tokens.add('new-token');
+    await pumpEventQueue();
+    expect(fake.subscribed, unorderedEquals(['hot_highlands', 'pay_momo']));
+  });
+
+  test('settings chosen before FCM is ready are synced on attach', () async {
+    final push = PushService(await SharedPreferences.getInstance());
+    await push.sync(settings); // first-run screen finished early
+    final fake = FakeMessaging();
+    push.attach(fake);
     await pumpEventQueue();
     expect(fake.subscribed, unorderedEquals(['hot_highlands', 'pay_momo']));
   });

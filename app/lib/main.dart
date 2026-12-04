@@ -1,12 +1,16 @@
 import 'dart:async';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'firebase_options.dart';
 import 'push.dart';
 import 'screens/deal_detail_screen.dart';
 import 'screens/deals_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'state.dart';
+import 'telemetry.dart';
 import 'ui.dart';
 
 Future<void> main() async {
@@ -15,17 +19,39 @@ Future<void> main() async {
   final state = AppState(prefs);
   final push = PushService(prefs);
   await state.load();
-  runApp(SanDealApp(state: state, push: push));
+
+  var telemetry = const Telemetry.off();
+  var firebase = false;
+  try {
+    await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform);
+    firebase = true;
+    telemetry = await Telemetry.start(
+        enabled: state.settings.onboarded && state.settings.shareStats);
+  } catch (e) {
+    debugPrint('Firebase off: $e');
+  }
+
+  runApp(SanDealApp(state: state, push: push, telemetry: telemetry));
   unawaited(state.refresh());
+  if (!firebase) return;
   await push.init();
-  await push.sync(state.settings);
+  // Before the first-run screen is done, don't ask for notification
+  // permission: that screen asks, once the user chose to be notified.
+  if (state.settings.onboarded) await push.sync(state.settings);
 }
 
 class SanDealApp extends StatefulWidget {
-  const SanDealApp({super.key, required this.state, required this.push});
+  const SanDealApp({
+    super.key,
+    required this.state,
+    required this.push,
+    this.telemetry = const Telemetry.off(),
+  });
 
   final AppState state;
   final PushService push;
+  final Telemetry telemetry;
 
   @override
   State<SanDealApp> createState() => _SanDealAppState();
@@ -64,6 +90,7 @@ class _SanDealAppState extends State<SanDealApp> with WidgetsBindingObserver {
     if (widget.state.byId(id) == null) await widget.state.refresh();
     final deal = widget.state.byId(id);
     if (deal == null) return;
+    widget.telemetry.dealOpened(deal);
     _nav.currentState?.push(
         MaterialPageRoute(builder: (_) => DealDetailScreen(deal: deal)));
   }
@@ -87,6 +114,7 @@ class _SanDealAppState extends State<SanDealApp> with WidgetsBindingObserver {
     return AppScope(
       state: widget.state,
       push: widget.push,
+      telemetry: widget.telemetry,
       child: MaterialApp(
         title: 'Săn Deal Cà Phê',
         navigatorKey: _nav,
@@ -94,7 +122,11 @@ class _SanDealAppState extends State<SanDealApp> with WidgetsBindingObserver {
         theme: theme(Brightness.light),
         darkTheme: theme(Brightness.dark),
         debugShowCheckedModeBanner: false,
-        home: const DealsScreen(),
+        home: Builder(
+          builder: (context) => AppScope.state(context).settings.onboarded
+              ? const DealsScreen()
+              : const OnboardingScreen(),
+        ),
       ),
     );
   }

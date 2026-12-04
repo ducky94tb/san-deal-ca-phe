@@ -10,8 +10,11 @@ import 'settings_screen.dart';
 class DealsScreen extends StatelessWidget {
   const DealsScreen({super.key});
 
-  static void openDeal(BuildContext context, Deal d) => Navigator.push(
-      context, MaterialPageRoute(builder: (_) => DealDetailScreen(deal: d)));
+  static void openDeal(BuildContext context, Deal d) {
+    AppScope.telemetryOf(context).dealOpened(d);
+    Navigator.push(
+        context, MaterialPageRoute(builder: (_) => DealDetailScreen(deal: d)));
+  }
 
   @override
   Widget build(BuildContext context) {

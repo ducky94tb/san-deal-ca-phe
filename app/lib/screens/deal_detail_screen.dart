@@ -84,7 +84,7 @@ class DealDetailScreen extends StatelessWidget {
             if (deal.codes.isNotEmpty) ...[
               Text('Mã ưu đãi', style: theme.textTheme.labelLarge),
               const SizedBox(height: 6),
-              for (final c in deal.codes) _CodeTile(code: c, color: color),
+              for (final c in deal.codes) _CodeTile(deal: deal, code: c, color: color),
               const SizedBox(height: 10),
             ],
             if (validity.isNotEmpty) row(Icons.event, 'Thời gian', validity),
@@ -113,8 +113,11 @@ class DealDetailScreen extends StatelessWidget {
                 child: FilledButton.icon(
                   icon: const Icon(Icons.open_in_new),
                   label: const Text('Xem thể lệ đầy đủ'),
-                  onPressed: () => launchUrl(Uri.parse(deal.url!),
-                      mode: LaunchMode.externalApplication),
+                  onPressed: () {
+                    AppScope.telemetryOf(context).sourceOpened(deal);
+                    launchUrl(Uri.parse(deal.url!),
+                        mode: LaunchMode.externalApplication);
+                  },
                 ),
               ),
             const SizedBox(height: 8),
@@ -130,8 +133,9 @@ class DealDetailScreen extends StatelessWidget {
 }
 
 class _CodeTile extends StatelessWidget {
-  const _CodeTile({required this.code, required this.color});
+  const _CodeTile({required this.deal, required this.code, required this.color});
 
+  final Deal deal;
   final String code;
   final Color color;
 
@@ -157,6 +161,7 @@ class _CodeTile extends StatelessWidget {
             label: const Text('Sao chép'),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: code));
+              AppScope.telemetryOf(context).codeCopied(deal);
               ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Đã sao chép mã $code')));
             },

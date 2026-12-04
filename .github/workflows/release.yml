@@ -1,13 +1,19 @@
-# Builds a signed Android APK and publishes a GitHub Release when a version
-# tag is pushed:
+# Builds a signed Android APK (GitHub Release) and app bundle (Google Play)
+# when a version tag is pushed:
 #   git tag -a v1.0.0 -m "- Ghi chú phát hành"   (tag message = release notes)
 #   git push origin v1.0.0
 # Needs the release-key secrets (see README, "Release trên GitHub").
+# With the PLAY_SERVICE_ACCOUNT secret set, the bundle also goes to Google
+# Play (track PLAY_TRACK). The very first bundle must be uploaded by hand in
+# Play Console: download it from this run's artifacts.
 name: Release
 
 env:
   APK_PREFIX: SanDeal          # asset name: SanDeal-vX.Y.Z.apk
   SIGNER_CN: "CN=San Deal"     # must match -dname of the release key
+  PACKAGE_NAME: vn.sandeal.sandeal
+  PLAY_TRACK: alpha            # alpha = closed testing; internal / production
+  PLAY_STATUS: completed       # use "draft" while the app has never been published
 
 on:
   push:
@@ -24,6 +30,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,7 +76,9 @@ jobs:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: flutter build apk --release --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+        run: |
+          flutter build apk --release --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+          flutter build appbundle --release --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       - name: Check the APK is signed with the release key
         run: |
@@ -78,6 +88,15 @@ jobs:
           "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" | tee signer.txt
           grep -q "$SIGNER_CN" signer.txt || { echo "::error::APK not signed with the release key"; exit 1; }
           cp "$APK" "${APK_PREFIX}-${GITHUB_REF_NAME}.apk"
+          AAB=app/build/app/outputs/bundle/release/app-release.aab
+          jarsigner -verify -verbose -certs "$AAB" | grep -q "$SIGNER_CN" \
+            || { echo "::error::App bundle not signed with the release key"; exit 1; }
+
+      - name: Keep the app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK_PREFIX }}-${{ github.ref_name }}-aab
+          path: app/build/app/outputs/bundle/release/app-release.aab
 
       - name: Publish release
         env:
@@ -89,3 +108,22 @@ jobs:
           [ -n "$(echo "$NOTES" | tr -d '[:space:]')" ] || NOTES="${APK_PREFIX} ${GITHUB_REF_NAME}"
           gh release create "$GITHUB_REF_NAME" "${APK_PREFIX}-${GITHUB_REF_NAME}.apk" \
             --title "Săn Deal Cà Phê ${GITHUB_REF_NAME}" --notes "$NOTES" --verify-tag
+
+      - name: Release notes for Google Play
+        if: env.HAS_PLAY == 'true'
+        run: |
+          mkdir -p whatsnew
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" | sed '/-----BEGIN PGP SIGNATURE-----/,$d' \
+            | python3 -c 'import sys; sys.stdout.write(sys.stdin.read().strip()[:500])' > whatsnew/whatsnew-vi-VN
+          [ -s whatsnew/whatsnew-vi-VN ] || echo "Cải thiện và sửa lỗi." > whatsnew/whatsnew-vi-VN
+
+      - name: Upload to Google Play
+        if: env.HAS_PLAY == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: app/build/app/outputs/bundle/release/app-release.aab
+          track: ${{ env.PLAY_TRACK }}
+          status: ${{ env.PLAY_STATUS }}
+          whatsNewDirectory: whatsnew

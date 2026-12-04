@@ -1,0 +1,109 @@
+# Nội dung trang store
+
+Dán vào Play Console (*Grow → Store presence → Main store listing*) và App Store Connect (*App Information*,
+*Version → Promotional Text / Description / Keywords*). Giới hạn ký tự đã kiểm tra bằng `scripts/check_listing.py`.
+
+Nguyên tắc: không dùng tên thương hiệu (Highlands, Phúc Long, MoMo…) trong **tên app, phụ đề, từ khoá**;
+trong mô tả chỉ nhắc ở dạng liệt kê nguồn, kèm câu "không liên kết".
+
+## Chung
+
+| Mục | Giá trị |
+|---|---|
+| Tên app (Play title ≤ 30, App Store name ≤ 30) | `Săn Deal: Cà phê, trà sữa hời` |
+| Play – Mô tả ngắn (≤ 80) | `Gom deal đồ uống từ ví, ngân hàng. Chỉ báo deal hời bạn dùng được.` |
+| App Store – Phụ đề (≤ 30) | `Deal đồ uống từ ví và thẻ` |
+| App Store – Từ khoá (≤ 100, phẩy không cách) | `voucher,mã giảm giá,khuyến mãi,ưu đãi,cà phê,trà sữa,mua 1 tặng 1,coupon,deal,ví điện tử,ngân hàng` |
+| App Store – Promotional text (≤ 170) | `Mua 1 tặng 1, miễn phí đồ uống, giảm từ 20k: Săn Deal báo ngay khi có deal hời bạn dùng được với ví và thẻ của mình.` |
+| Danh mục | Play: *Ăn uống* (Food & Drink). App Store: *Food & Drink*, phụ *Shopping*. |
+| Website / Marketing URL | `https://ducky94tb.github.io/san-deal-ca-phe/` |
+| Support URL | `https://github.com/ducky94tb/san-deal-ca-phe/issues` |
+| Privacy policy URL | `https://ducky94tb.github.io/san-deal-ca-phe/privacy.html` |
+| Email liên hệ | Email của bạn (bắt buộc ở Play, hiển thị công khai) |
+| Giá | Miễn phí, không mua trong app, không quảng cáo |
+| Phân phối | Việt Nam (tránh nghĩa vụ "trader" của EU khi phát hành toàn cầu) |
+
+## Mô tả đầy đủ (Play ≤ 4000, App Store ≤ 4000)
+
+```
+Săn Deal gom ưu đãi cà phê, trà sữa về một chỗ, để bạn không phải lùng từng ví điện tử, app ngân hàng hay fanpage.
+
+CHỈ DEAL BẠN DÙNG ĐƯỢC
+Chọn ví, thẻ bạn đang có. Deal cần ví hay thẻ khác sẽ được ẩn đi, và bạn chỉ nhận thông báo cho deal mình thật sự dùng được.
+
+BÁO NGAY KHI HỜI
+Mua 1 tặng 1, miễn phí đồ uống, giảm từ 20k (tuỳ chỉnh 20k / 35k / 45k). Deal giảm % được tính theo mức giảm tối đa.
+
+ĐỌC SẴN THỂ LỆ
+Mỗi deal ghi rõ loại ưu đãi, mức giảm, đơn tối thiểu, mã, hạn dùng và ví/thẻ áp dụng. Sao chép mã một chạm, mở trang gốc để xem thể lệ đầy đủ.
+
+TỰ THÊM DEAL
+Thấy deal trong app của quán hay ứng dụng giao đồ ăn? Dán nội dung vào Săn Deal, app tự đọc loại deal, số tiền, mã và hạn dùng.
+
+CẬP NHẬT LIÊN TỤC
+Danh sách được làm mới mỗi 30 phút từ các trang khuyến mãi công khai.
+
+KHÔNG TÀI KHOẢN, KHÔNG QUẢNG CÁO
+Không cần đăng ký. Cài đặt của bạn chỉ nằm trên điện thoại.
+
+Lưu ý: Săn Deal là ứng dụng độc lập, tổng hợp các ưu đãi được đăng công khai; không bán voucher và không liên kết với các thương hiệu, ví điện tử hay ngân hàng được nhắc đến. Tên và nhãn hiệu thuộc về chủ sở hữu. Thể lệ có thể thay đổi, hãy kiểm tra ở trang gốc trước khi dùng.
+```
+
+## Ảnh
+
+| Loại | Kích thước | Ghi chú |
+|---|---|---|
+| Icon Play | 512×512 PNG | `app/assets/icon/icon.png` thu nhỏ |
+| Feature graphic (Play, bắt buộc) | 1024×500 | `docs/store/feature-graphic.png` (`scripts/make_icon.py` vẽ) |
+| Ảnh chụp Play | ≥ 2 ảnh, 1080×1920 trở lên | chụp từ emulator Android |
+| Ảnh chụp App Store | iPhone 6.9" 1320×2868 | chụp simulator iPhone Pro Max (`xcrun simctl io booted screenshot`) |
+
+Chụp khi feed đã có nhiều deal thật (sau khi thêm quán/nguồn), không dựng deal giả cho thương hiệu thật.
+Gợi ý 5 ảnh, mỗi ảnh một câu chú thích:
+
+1. Danh sách deal — "Deal đồ uống hời, gom một chỗ"
+2. Lọc theo ví/thẻ (Cài đặt) — "Chỉ hiện deal bạn dùng được"
+3. Thông báo deal hời — "Mua 1 tặng 1? Báo ngay"
+4. Chi tiết deal + mã — "Sao chép mã, xem hạn dùng một chạm"
+5. Thêm deal bằng cách dán — "Dán nội dung, app tự đọc"
+
+## Google Play – Data safety
+
+| Câu hỏi | Trả lời |
+|---|---|
+| Thu thập hoặc chia sẻ dữ liệu người dùng? | **Có** (thu thập), **không chia sẻ** (Firebase là bên xử lý thay bạn) |
+| Mã hoá khi truyền | Có |
+| Cách xoá dữ liệu | Không có tài khoản; gỡ app xoá dữ liệu trên máy |
+| **Device or other IDs** | Thu thập · Không bắt buộc · Mục đích: *App functionality* (thông báo), *Analytics* |
+| **App activity → App interactions** | Thu thập · Không bắt buộc · *Analytics* |
+| **App info and performance → Crash logs, Diagnostics** | Thu thập · Không bắt buộc · *App functionality*, *Analytics* |
+| Vị trí, thông tin cá nhân, tài chính, danh bạ, ảnh… | Không |
+
+Mục *Advertising ID*: **Không** (manifest đã gỡ quyền `AD_ID`). *Ads*: không có quảng cáo.
+*Target audience*: 18+ (hoặc 13+), không nhắm trẻ em. *Content rating* (IARC): trả lời "không" mọi mục → Mọi lứa tuổi.
+
+## App Store – App Privacy
+
+*Data used to track you*: **None**. *Data linked to you*: **None**. *Data not linked to you*:
+
+- **Identifiers → Device ID**: App Functionality, Analytics
+- **Usage Data → Product Interaction**: Analytics
+- **Diagnostics → Crash Data, Performance Data**: App Functionality
+
+Export compliance: Info.plist đã khai `ITSAppUsesNonExemptEncryption = NO` (chỉ dùng HTTPS).
+
+## Ghi chú cho người duyệt App Store (App Review Information → Notes)
+
+```
+Săn Deal is a free, independent aggregator of drink promotions that are published publicly by e-wallets,
+banks and loyalty programmes in Vietnam. It does not sell vouchers, take payments or require an account.
+
+How to review:
+1. On first launch, pick shops and payment methods (any), allow notifications.
+2. The list shows current promotions; tap one to see the code, validity and a link to the original page.
+3. "Thêm deal" lets users paste a promotion text they found elsewhere; the app parses it on device.
+
+Each deal shows only a short summary and links to the original public page for the full terms.
+The app states in onboarding and in Settings → Giới thiệu that it is not affiliated with the brands mentioned.
+Brand owners can request removal through the support URL.
+```

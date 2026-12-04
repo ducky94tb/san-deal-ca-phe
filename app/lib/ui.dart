@@ -3,22 +3,27 @@ import 'package:flutter/material.dart';
 
 import 'push.dart';
 import 'state.dart';
+import 'telemetry.dart';
 
-/// Gives every screen the app state and push service.
+/// Gives every screen the app state, push service and telemetry.
 class AppScope extends InheritedNotifier<AppState> {
   const AppScope({
     super.key,
     required AppState state,
     required this.push,
+    this.telemetry = const Telemetry.off(),
     required super.child,
   }) : super(notifier: state);
 
   final PushService push;
+  final Telemetry telemetry;
 
   static AppScope _of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!;
   static AppState state(BuildContext context) => _of(context).notifier!;
   static PushService pushOf(BuildContext context) => _of(context).push;
+  static Telemetry telemetryOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppScope>()!.telemetry;
 }
 
 Color brandColor(String brandId) {

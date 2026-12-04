@@ -25,7 +25,8 @@ GitHub Actions (30 phút/lần)                         Điện thoại
 | `packages/deal_core` | Model `Deal`, danh sách quán (`Brands`), bộ đọc nội dung khuyến mãi tiếng Việt (`parsePromo`), luật "deal hời", tên topic push. Dùng chung cho scraper và app. |
 | `scraper` | CLI Dart: lấy deal từ các nguồn, gộp với feed cũ, ghi `deals.json`, gửi push cho deal hời mới. |
 | `app` | App Flutter (Android + iOS). |
-| `.github/workflows` | `scrape.yml` chạy scraper định kỳ và đăng `deals.json` lên nhánh `gh-pages`; `test.yml` chạy test. |
+| `site` | Trang web giới thiệu và chính sách quyền riêng tư, đăng lên GitHub Pages cùng `deals.json`. |
+| `.github/workflows` | `scrape.yml` chạy scraper định kỳ và đăng `deals.json` + `site/` lên nhánh `gh-pages`; `test.yml` chạy test; `release.yml` phát hành theo tag. |
 
 **Nguồn tự động** chỉ dùng trang công khai, tôn trọng `robots.txt`, mỗi lần chạy vài request, nghỉ 1,5s giữa các request:
 
@@ -95,6 +96,9 @@ Còn phải làm (cần tài khoản của bạn):
    Trong Xcode bật capability **Push Notifications** cho App ID; target Runner đã có `Runner.entitlements` (`aps-environment`).
    Khi phát hành App Store đổi `aps-environment` thành `production`. Android không cần bước này.
 
+**Thống kê và báo lỗi**: Firebase Console → *Project settings → Integrations* → liên kết **Google Analytics**
+(đặt thời gian giữ dữ liệu ≤ 14 tháng cho khớp chính sách); mở trang **Crashlytics** một lần để bật.
+
 **Gửi thử**: GitHub → Actions → **Scrape deals** → Run workflow → tick *push_test*. Điện thoại đang theo dõi quán và có ví/thẻ
 phù hợp sẽ nhận thông báo "[Thử] …" cho deal hời đứng đầu feed.
 
@@ -104,13 +108,15 @@ Push dùng ngưỡng mặc định 20k; ngưỡng trong app chỉ ảnh hưởng
 
 ## Phát hành
 
+Kế hoạch lên Play Store / App Store và phát triển người dùng: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
 Bundle id / applicationId: `vn.sandeal.sandeal` — đổi thành id của bạn trước khi phát hành
 (`app/android/app/build.gradle.kts`, Xcode → Runner → Signing & Capabilities).
 
 ### Release trên GitHub (APK cài trực tiếp)
 
-Đẩy tag `vX.Y.Z` → workflow `release.yml` chạy test, build APK ký bằng **khoá release**, kiểm tra chữ ký,
-rồi tạo GitHub Release kèm `SanDeal-vX.Y.Z.apk`. Lời nhắn của tag là ghi chú phát hành.
+Đẩy tag `vX.Y.Z` → workflow `release.yml` chạy test, build APK + AAB ký bằng **khoá release**, kiểm tra chữ ký,
+rồi tạo GitHub Release kèm `SanDeal-vX.Y.Z.apk` (AAB nằm trong *Artifacts* của lần chạy, dùng cho Google Play). Lời nhắn của tag là ghi chú phát hành.
 `versionCode` = MAJOR·10000 + MINOR·100 + PATCH nên tag sau luôn cài đè được tag trước.
 
 **Một lần duy nhất — tạo khoá release và đưa lên GitHub Secrets:**
@@ -133,44 +139,48 @@ git push origin v1.0.1
 
 APK ký bằng debug key (build trên máy chưa có khoá) không cài đè được bản release: gỡ app một lần rồi cài bản từ GitHub.
 
-### Android (Google Play, phí đăng ký 25 USD một lần)
+### Google Play (25 USD một lần)
 
-```bash
-keytool -genkey -v -keystore ~/sandeal-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
-```
+Nội dung trang store, khai báo Data safety, ảnh: [`docs/store/listing.md`](docs/store/listing.md).
 
-Tạo `app/android/key.properties` (đã có trong `.gitignore`):
+1. Tạo tài khoản Play Console (cá nhân), xác minh danh tính. Tạo app `Săn Deal: Cà phê, trà sữa hời`, miễn phí.
+2. **App signing**: chọn *Use a different key* → *Export and upload a key from Java keystore*, làm theo hướng dẫn PEPK
+   với `~/.sandeal/release.jks`. Nhờ vậy bản Play và APK trên GitHub cùng chữ ký, người dùng chuyển qua lại không phải gỡ app.
+3. Đẩy tag `vX.Y.Z` → tải `app-release.aab` trong mục *Artifacts* của lần chạy **Release** → tải lên track
+   **Closed testing** bằng tay (lần đầu bắt buộc làm tay).
+4. Mời **≥ 12 người test** (Google Group hoặc danh sách email), giữ họ trong track **14 ngày liền**,
+   rồi *Apply for production* trong Dashboard.
+5. Tự động cho các bản sau: Play Console → *Users and permissions* → mời một service account Google Cloud với quyền *Release*,
+   rồi `gh secret set PLAY_SERVICE_ACCOUNT --repo ducky94tb/san-deal-ca-phe < file.json`.
+   Từ đó mỗi tag tự lên track `PLAY_TRACK` trong `release.yml` (mặc định `alpha` = closed testing).
 
-```properties
-storePassword=...
-keyPassword=...
-keyAlias=upload
-storeFile=/Users/<bạn>/sandeal-upload.jks
-```
+### App Store (Apple Developer 99 USD/năm)
 
-```bash
-cd app
-flutter build appbundle --release
-# → build/app/outputs/bundle/release/app-release.aab, tải lên Play Console
-```
+1. Đăng ký Apple Developer Program. Trong Xcode → Runner → *Signing & Capabilities* chọn Team của bạn
+   (thay `DEVELOPMENT_TEAM` cũ), bật **Push Notifications**.
+2. Tạo **APNs Auth Key** (*Certificates, IDs & Profiles → Keys*) → tải lên Firebase → *Project settings → Cloud Messaging*.
+3. App Store Connect → *New App*, bundle id `vn.sandeal.sandeal`, điền theo `docs/store/listing.md`,
+   phân phối chỉ Việt Nam.
+4. Build và tải lên:
+   ```bash
+   cd app
+   flutter build ipa --release --build-name 1.0.0 --build-number 10000
+   # mở build/ios/archive/Runner.xcarchive bằng Xcode → Distribute App → App Store Connect
+   ```
+   Bản Release dùng `Runner/RunnerRelease.entitlements` (`aps-environment` = `production`).
+5. Thử qua **TestFlight** trên máy thật (push chỉ chạy trên máy thật), rồi *Submit for Review*.
 
-Không có `key.properties` thì bản release ký bằng debug key (chỉ để cài thử, Play không nhận).
-
-### iOS (App Store, Apple Developer 99 USD/năm)
-
-```bash
-cd app
-flutter build ipa --release
-```
-
-Hoặc mở `app/ios/Runner.xcworkspace` trong Xcode → chọn Team → Product → Archive → Distribute (TestFlight / App Store).
+App chỉ hỗ trợ iPhone, màn dọc (đỡ phải làm ảnh chụp iPad).
 
 ### Lưu ý khi đưa lên store
 
 - Không dùng logo / tên thương hiệu Highlands, Phúc Long... làm icon hay tên app. App tự giới thiệu là ứng dụng tổng hợp ưu đãi
   của bên thứ ba, không liên kết với các thương hiệu (Apple guideline 5.2, Google Play "Impersonation").
 - Màn chi tiết đã có dòng nhắc kiểm tra thể lệ ở trang gốc và nút mở trang gốc.
-- Thay icon mặc định của Flutter (`app/android/app/src/main/res/mipmap-*`, `app/ios/Runner/Assets.xcassets/AppIcon.appiconset`).
+- Icon do `scripts/make_icon.py` vẽ (ly cà phê + thẻ giảm giá, không logo hãng). Sửa hình xong:
+  `python3 scripts/make_icon.py app/assets/icon docs/store/feature-graphic.png && (cd app && dart run flutter_launcher_icons)`.
+- Thống kê và báo lỗi (Firebase Analytics, Crashlytics) **mặc định tắt**, chỉ bật khi người dùng đồng ý ở màn chào hoặc
+  *Cài đặt → Giới thiệu*. Không thu Advertising ID.
 
 ## Mở rộng
 

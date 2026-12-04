@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../config.dart';
 import '../state.dart';
 import '../ui.dart';
+import 'about_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -94,6 +95,14 @@ class SettingsScreen extends StatelessWidget {
           title: Text('Tự thêm'),
           subtitle: Text('App Highlands, ShopeeFood, GrabFood, Techcombank...: '
               'bấm "Thêm deal" và dán nội dung'),
+        ),
+        const Divider(),
+        ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: const Text('Giới thiệu, quyền riêng tư, góp ý'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) => const AboutScreen())),
         ),
       ]),
     );

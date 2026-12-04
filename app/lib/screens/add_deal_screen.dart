@@ -88,6 +88,7 @@ class _AddDealScreenState extends State<AddDealScreen> {
       note: _note.text.trim(),
       firstSeenAt: DateTime.now(),
     );
+    AppScope.telemetryOf(context).manualDealAdded(deal);
     await AppScope.state(context).addManual(deal);
     if (mounted) Navigator.pop(context);
   }
