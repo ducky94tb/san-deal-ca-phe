@@ -5,7 +5,7 @@ import 'source.dart';
 /// VPBank's promo pages (/uu-dai/...), found through the public sitemap.
 /// A page is read only when its URL names a tracked brand and it was
 /// updated within [maxAge].
-class VpbankSource implements PromoSource {
+class VpbankSource extends PromoSource {
   VpbankSource({this.maxAge = const Duration(days: 365)});
 
   static final sitemapUrl = Uri.parse('https://www.vpbank.com.vn/sitemap.xml');
@@ -13,6 +13,9 @@ class VpbankSource implements PromoSource {
 
   @override
   String get name => 'vpbank';
+
+  @override
+  Duration get minInterval => const Duration(hours: 6);
 
   @override
   Future<List<Deal>> fetch(ScrapeContext ctx) async {

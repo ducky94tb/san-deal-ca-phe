@@ -1,7 +1,8 @@
 # Săn Deal Cà Phê
 
-App Android/iOS (Flutter) gom deal hời, voucher của các chuỗi cà phê về một chỗ:
-Highlands Coffee trước, Phúc Long và Cộng Cà Phê đã sẵn, quán khác thêm một dòng là xong.
+App Android/iOS (Flutter) gom deal hời, voucher của các chuỗi cà phê, trà sữa về một chỗ:
+Highlands, Phúc Long, Cộng, Katinat, The Coffee House, Starbucks, Phê La, Trung Nguyên E-Coffee, Gong Cha,
+TocoToco, Mixue, Bobapop, Passio. Quán khác thêm một dòng là xong.
 
 "Deal hời" = **miễn phí đồ uống**, **mua 1 tặng 1**, hoặc **giảm từ 20k/35k/45k** (chỉnh trong app)
 cho hoá đơn đạt điều kiện. Deal giảm % tính theo mức giảm tối đa.
@@ -13,8 +14,8 @@ GitHub Actions (30 phút/lần)                         Điện thoại
 ┌───────────────────────────────┐                  ┌──────────────────────┐
 │ scraper (Dart)                │  deals.json      │ app (Flutter)        │
 │  • MoMo  /tin-tuc/khuyen-mai  │ ───────────────▶ │  • danh sách, lọc    │
-│  • VPBank sitemap /uu-dai/    │  GitHub Pages    │  • chi tiết, copy mã │
-│  • SkyJoy RSS                 │                  │  • tự thêm deal      │
+│  • VPBank, Techcombank, ACB   │  GitHub Pages    │  • chi tiết, copy mã │
+│  • VNPAY, SkyJoy              │                  │  • tự thêm deal      │
 │ → đọc hiểu bằng deal_core     │  FCM push        │  • nhận thông báo    │
 │ → deal hời mới → push         │ ───────────────▶ │                      │
 └───────────────────────────────┘                  └──────────────────────┘
@@ -33,7 +34,18 @@ GitHub Actions (30 phút/lần)                         Điện thoại
 - **MoMo**: trang danh mục khuyến mãi (8 bài mới nhất) + trang chi tiết bài có tên quán. Không dùng trang tìm kiếm (bị chặn trong robots.txt).
   Bài cũ hơn nhưng còn hạn: thêm link vào `scraper/seeds.txt` để lần chạy nào cũng đọc.
 - **VPBank**: sitemap → trang `/uu-dai/...` có tên quán trong URL, cập nhật trong 1 năm.
+- **Techcombank**: sitemap → trang `/khach-hang-ca-nhan/uu-dai/...` có tên quán trong URL; mô tả, hạn và ảnh lấy từ
+  dữ liệu nhúng sẵn trong trang (`data-cf`).
+- **ACB**: sitemap → trang `/uu-dai-the/...` có tên quán trong URL; nội dung từ dữ liệu Next.js nhúng trong trang.
+- **VNPAY**: sitemap → tin khuyến mãi 4 tháng gần nhất có tên quán hoặc từ "cà phê/trà sữa/đồ uống" trong URL.
 - **SkyJoy**: RSS tìm kiếm của WordPress theo tên quán.
+
+Nguồn ít thay đổi không đọc mỗi lần chạy: ngân hàng và VNPAY 6 giờ/lần, SkyJoy 3 giờ/lần (`minInterval`, thời điểm đọc
+cuối lưu trong `deals.json` → `sourcesCheckedAt`). `--refresh` đọc lại tất cả.
+
+**Đã thử, chưa dùng**: ZaloPay, ShopeePay (ưu đãi nằm trong app, web hầu như không có bài theo quán),
+VIB và Sacombank (chứng chỉ HTTPS thiếu chứng chỉ trung gian), TPBank (chặn request), HDBank, Shinhan, MB (không có trang
+ưu đãi theo quán), Vietcombank (quá ít bài).
 
 **Không lấy tự động** (cần đăng nhập hoặc chặn bot): app Highlands, ShopeeFood, GrabFood, website Highlands, PDF Techcombank.
 Thấy deal ở đó thì bấm **Thêm deal** trong app, dán nội dung, bấm **Tự điền** — app tự đọc loại deal, số tiền, mã, HSD.
@@ -185,7 +197,9 @@ App chỉ hỗ trợ iPhone, màn dọc (đỡ phải làm ảnh chụp iPad).
 ## Mở rộng
 
 **Thêm quán**: thêm một `Brand` vào `Brands.all` trong `packages/deal_core/lib/src/brands.dart`
-(id, tên, từ khoá không dấu, màu). Scraper, bộ lọc, thông báo tự nhận.
+(id chỉ chữ thường và số, tên, từ khoá không dấu khớp nguyên từ, màu). Tên dễ trùng từ thường khi bỏ dấu ("Phê La" ↔ "cà phê lạnh")
+thì dùng `names` (khớp đúng chữ hoa, có dấu). Scraper, bộ lọc, thông báo tự nhận; người dùng cũ tự theo dõi quán mới.
+Thêm test vào `packages/deal_core/test/brands_test.dart`.
 
 **Thêm nguồn**: viết một lớp `PromoSource` trong `scraper/lib/src/sources/` (xem `skyjoy.dart` là ví dụ ngắn nhất),
 dùng `buildDeals(...)` để đọc nội dung, thêm vào danh sách trong `scraper/bin/scrape.dart`, thêm test với file mẫu trong

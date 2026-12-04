@@ -67,6 +67,9 @@ class Settings {
   Map<String, Object?> toJson() => {
         'myPayments': [for (final p in myPayments) p.name],
         'brands': brands.toList(),
+        // Chains that existed when this was saved: ones added to the app
+        // later are followed automatically (see fromJson).
+        'knownBrands': [for (final b in Brands.all) b.id],
         'hotThreshold': hotThreshold,
         'notify': notify,
         'onlyHot': onlyHot,
@@ -85,7 +88,10 @@ class Settings {
             }
           : d.myPayments,
       brands: j['brands'] is List
-          ? (j['brands'] as List).cast<String>().toSet()
+          ? {
+              ...(j['brands'] as List).cast<String>(),
+              ..._newBrands(j['knownBrands']),
+            }
           : d.brands,
       hotThreshold: (j['hotThreshold'] as num?)?.toInt() ?? d.hotThreshold,
       notify: j['notify'] as bool? ?? d.notify,
@@ -97,6 +103,15 @@ class Settings {
       shareStats: j['shareStats'] as bool? ?? d.shareStats,
     );
   }
+}
+
+/// The first chains, before settings recorded which chains existed.
+const _firstBrands = ['highlands', 'phuclong', 'cong'];
+
+/// Chains added to the app since settings were saved: followed by default.
+Iterable<String> _newBrands(Object? known) {
+  final k = known is List ? known.cast<String>().toSet() : _firstBrands.toSet();
+  return Brands.all.map((b) => b.id).where((id) => !k.contains(id));
 }
 
 class AppState extends ChangeNotifier {

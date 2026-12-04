@@ -8,29 +8,47 @@ class Brand {
     required this.name,
     required this.keywords,
     required this.colorHex,
+    this.names = const [],
   });
 
   /// Stable id used in JSON, push topics and settings, e.g. `highlands`.
+  /// Lowercase letters and digits only.
   final String id;
   final String name;
 
-  /// Diacritic-free, lowercase phrases that identify the brand in promo copy.
+  /// Diacritic-free, lowercase phrases that identify the brand in promo copy,
+  /// matched as whole words. The first one (or the first of [names]) is the
+  /// term sources search for, so it should be the name people write.
   final List<String> keywords;
+
+  /// Exact, case-sensitive spellings, for names that become ordinary words
+  /// once accents are dropped ("Phê La" vs "cà phê lạnh").
+  final List<String> names;
 
   /// Accent colour for chips/cards in the app (0xAARRGGBB).
   final int colorHex;
 
+  /// What sources should search for.
+  String get searchTerm =>
+      names.isNotEmpty ? names.first : (keywords.isNotEmpty ? keywords.first : name);
+
   bool matches(String text) {
+    if (names.any(text.contains)) return true;
     final f = fold(text);
-    return keywords.any(f.contains);
+    return keywords.any((k) => _wordRe(k).hasMatch(f));
   }
 }
+
+final _wordCache = <String, RegExp>{};
+RegExp _wordRe(String keyword) => _wordCache.putIfAbsent(
+    keyword,
+    () => RegExp('(?<![a-z0-9])${RegExp.escape(keyword)}(?![a-z0-9])'));
 
 class Brands {
   static const highlands = Brand(
     id: 'highlands',
     name: 'Highlands Coffee',
-    keywords: ['highlands', 'highland coffee'],
+    keywords: ['highlands', 'highland coffee', 'highlandscoffee'],
     colorHex: 0xFFB22830,
   );
   static const phucLong = Brand(
@@ -45,8 +63,72 @@ class Brands {
     keywords: ['cong ca phe', 'cong caphe', 'cong coffee', 'congcaphe'],
     colorHex: 0xFF4E5B31,
   );
+  static const katinat = Brand(
+    id: 'katinat',
+    name: 'Katinat',
+    keywords: ['katinat'],
+    colorHex: 0xFF1F3A5F,
+  );
+  static const coffeeHouse = Brand(
+    id: 'tch',
+    name: 'The Coffee House',
+    keywords: ['the coffee house', 'thecoffeehouse'],
+    colorHex: 0xFFE67E22,
+  );
+  static const starbucks = Brand(
+    id: 'starbucks',
+    name: 'Starbucks',
+    keywords: ['starbucks'],
+    colorHex: 0xFF00704A,
+  );
+  static const pheLa = Brand(
+    id: 'phela',
+    name: 'Phê La',
+    keywords: ['phela'],
+    names: ['Phê La', 'PHÊ LA', 'Phê la'],
+    colorHex: 0xFF7A5C3E,
+  );
+  static const trungNguyen = Brand(
+    id: 'trungnguyen',
+    name: 'Trung Nguyên E-Coffee',
+    keywords: ['trung nguyen e-coffee', 'trung nguyen e coffee', 'trung nguyen legend', 'e-coffee'],
+    colorHex: 0xFF5D2E0C,
+  );
+  static const gongCha = Brand(
+    id: 'gongcha',
+    name: 'Gong Cha',
+    keywords: ['gong cha', 'gongcha'],
+    colorHex: 0xFF9E1B32,
+  );
+  static const tocotoco = Brand(
+    id: 'tocotoco',
+    name: 'TocoToco',
+    keywords: ['tocotoco', 'toco toco'],
+    colorHex: 0xFFC2185B,
+  );
+  static const mixue = Brand(
+    id: 'mixue',
+    name: 'Mixue',
+    keywords: ['mixue'],
+    colorHex: 0xFFE53935,
+  );
+  static const bobapop = Brand(
+    id: 'bobapop',
+    name: 'Bobapop',
+    keywords: ['bobapop', 'boba pop'],
+    colorHex: 0xFF6A1B9A,
+  );
+  static const passio = Brand(
+    id: 'passio',
+    name: 'Passio Coffee',
+    keywords: ['passio'],
+    colorHex: 0xFF37474F,
+  );
 
-  static const all = [highlands, phucLong, cong];
+  static const all = [
+    highlands, phucLong, cong, katinat, coffeeHouse, starbucks, pheLa, //
+    trungNguyen, gongCha, tocotoco, mixue, bobapop, passio,
+  ];
 
   static Brand? byId(String id) {
     for (final b in all) {
@@ -70,6 +152,7 @@ enum PaymentMethod {
   vnpay('VNPAY'),
   vpbank('VPBank'),
   techcombank('Techcombank'),
+  acb('ACB'),
   skyjoy('SkyJoy (SkyPoint)'),
   shopeefood('ShopeeFood'),
   grabfood('GrabFood'),

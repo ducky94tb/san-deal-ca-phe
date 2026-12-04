@@ -51,6 +51,7 @@ final _percentRe =
 // it only counts when a voucher is what is given.
 final _amountRe = RegExp(
   r'(?:\b(?:giam|hoan)\s*(?:(?:ngay|den|toi|gia|tien)\s*)?'
+  r'|\buu dai\s*(?:(?:giam|len den|den|toi)\s*)?'
   r'|\b(?:tang\s*(?:ngay\s*)?)?(?:e-?voucher|voucher|phieu|ma giam gia)\s*'
   r'(?:(?:giam|tri gia)\s*)?)'
   '$_money',
@@ -186,6 +187,7 @@ Set<PaymentMethod> detectPayments(String text) {
   hit(r'\bvnpay\b', PaymentMethod.vnpay);
   hit(r'vpbank', PaymentMethod.vpbank);
   hit(r'techcombank', PaymentMethod.techcombank);
+  hit(r'\bacb\b', PaymentMethod.acb);
   hit(r'skypoint|skyjoy', PaymentMethod.skyjoy);
   return out;
 }

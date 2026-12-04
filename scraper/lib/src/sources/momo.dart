@@ -10,7 +10,7 @@ import 'source.dart';
 /// every new post is caught while it is still on the first page.
 ///
 /// `/tim-kiem` (search) is disallowed by robots.txt, so it is not used.
-class MomoSource implements PromoSource {
+class MomoSource extends PromoSource {
   MomoSource({this.seedUrls = const []});
 
   static final base = Uri.parse('https://www.momo.vn');

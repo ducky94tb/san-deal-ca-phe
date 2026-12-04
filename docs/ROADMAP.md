@@ -70,10 +70,11 @@ mọi việc khác chạy song song.
 
 Người dùng ở lại khi **lần nào mở cũng có deal mới cho mình**. Highlands + 2 quán là quá ít để giữ chân.
 
-1. **Thêm quán** (mỗi quán chỉ một `Brand`): Katinat, The Coffee House, Starbucks, Phê La, Trung Nguyên E-Coffee,
-   Gong Cha, Tocotoco, Mixue, Bobapop, Ông Bầu. Đổi tên nhóm thành "Cà phê & trà sữa".
-2. **Thêm nguồn**: trang khuyến mãi công khai của ZaloPay, ShopeePay, VNPay, và ngân hàng (Techcombank, VIB, TPBank, MB, ACB…).
-   Mỗi nguồn một `PromoSource` + file mẫu test.
+1. ✅ **Thêm quán**: Katinat, The Coffee House, Starbucks, Phê La, Trung Nguyên E-Coffee,
+   Gong Cha, TocoToco, Mixue, Bobapop, Passio (thay Ông Bầu: "ông bầu" là từ thông dụng, nhận nhầm nhiều).
+2. ✅ **Thêm nguồn**: Techcombank, ACB, VNPAY. ZaloPay/ShopeePay gần như không đăng ưu đãi theo quán trên web;
+   VIB, Sacombank, TPBank không đọc được (xem README). Ưu đãi trong app ví vẫn cần người dùng tự dán, hoặc làm tính năng
+   "người dùng gửi deal" (giai đoạn 2) sớm hơn.
 3. **Màn "Hôm nay"**: một thẻ lớn "deal tốt nhất bạn dùng được hôm nay" theo ví/thẻ đã chọn, dưới là danh sách.
 4. **Chia sẻ deal**: ảnh thẻ deal + link → mở thẳng deal trong app (App Links / Universal Links, file `.well-known` trên Pages).
    Chưa cài app thì link mở trang web của deal (mục 5) có nút tải app. Đây là kênh lan truyền miễn phí qua Zalo/Messenger.

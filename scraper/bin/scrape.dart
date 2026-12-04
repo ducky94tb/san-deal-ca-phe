@@ -12,10 +12,11 @@ Collects promos and writes the deals feed.
   --out <file>          where to write deals.json (required)
   --previous <file|url> last published feed, to keep old deals and spot new ones
                         (defaults to --out if that file exists)
-  --sources a,b         momo,vpbank,skyjoy (default: all)
+  --sources a,b         momo,vpbank,skyjoy,techcombank,acb,vnpay (default: all)
   --seed <url>          extra MoMo post to read (repeatable)
   --seed-file <file>    file of MoMo post URLs, one per line (# comments ok)
-  --refresh             re-read pages even for deals already in the feed
+  --refresh             re-read pages even for deals already in the feed, and
+                        read every source now (ignore per-source intervals)
   --notify              push new hot deals via FCM; needs FCM_SERVICE_ACCOUNT
                         (service-account JSON). Skipped on the very first run.
   --push-test           also push the top hot deal in the feed, marked "[Thử]",
@@ -24,7 +25,7 @@ Collects promos and writes the deals feed.
 
 Future<void> main(List<String> args) async {
   String? out, previousArg;
-  var sourceNames = ['momo', 'vpbank', 'skyjoy'];
+  var sourceNames = ['momo', 'vpbank', 'skyjoy', 'techcombank', 'acb', 'vnpay'];
   final seeds = <String>[];
   var refresh = false, notify = false, pushTest = false;
   for (var i = 0; i < args.length; i++) {
@@ -70,6 +71,9 @@ Future<void> main(List<String> args) async {
         'momo' => MomoSource(seedUrls: seeds),
         'vpbank' => VpbankSource(),
         'skyjoy' => SkyjoySource(),
+        'techcombank' => TechcombankSource(),
+        'acb' => AcbSource(),
+        'vnpay' => VnpaySource(),
         _ => _die('unknown source $n'),
       },
   ];
@@ -78,7 +82,8 @@ Future<void> main(List<String> args) async {
     known: refresh ? const {} : {for (final d in previous?.deals ?? <Deal>[]) d.id: d},
     now: DateTime.now(),
   );
-  final result = await runSources(sources: sources, ctx: ctx, previous: previous);
+  final result =
+      await runSources(sources: sources, ctx: ctx, previous: previous, force: refresh);
   fetcher.close();
 
   final file = File(out)..parent.createSync(recursive: true);

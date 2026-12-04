@@ -88,7 +88,10 @@ class SettingsScreen extends StatelessWidget {
           ),
         header('Nguồn dữ liệu'),
         ListTile(
-          title: const Text('Tự động: MoMo, VPBank, SkyJoy'),
+          title: Text('Tự động: ${[
+            for (final src in DealSource.values)
+              if (src != DealSource.manual) src.label,
+          ].join(', ')}'),
           subtitle: Text(dealsUrl.isEmpty ? 'Đang dùng dữ liệu mẫu' : dealsUrl),
         ),
         const ListTile(

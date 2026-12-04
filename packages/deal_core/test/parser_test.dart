@@ -34,6 +34,21 @@ void main() {
       expect(p.minOrder, 50000);
     });
 
+    test('"nhận ưu đãi 15.000 đồng" is an amount off (VNPAY wording)', () {
+      final p = parsePromo(
+        title: 'Ghé Phúc Long, nhận ưu đãi 15.000 đồng khi thanh toán bằng VNPAY-QR',
+        body: 'Cụ thể, với hóa đơn từ 120.000 đồng, nhập mã VNPAYPL26.',
+      );
+      expect(p.type, DealType.amountOff);
+      expect(p.amountOff, 15000);
+      expect(p.minOrder, 120000);
+    });
+
+    test('"ưu đãi" without money stays something else', () {
+      final p = parsePromo(title: 'Ưu đãi hấp dẫn cho chủ thẻ tại Katinat');
+      expect(p.type, isNot(DealType.amountOff));
+    });
+
     test('short "k" amounts', () {
       final p = parsePromo(title: 'Giảm 35k cho đơn từ 99k tại Highlands');
       expect(p.type, DealType.amountOff);

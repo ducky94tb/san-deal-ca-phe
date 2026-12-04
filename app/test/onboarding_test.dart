@@ -27,6 +27,26 @@ void main() {
     });
   });
 
+  group('new chains', () {
+    test('settings from before the new chains follow them too', () {
+      // Saved by v1.0 with only the first three chains known.
+      final old = Settings.fromJson({
+        'brands': ['highlands'],
+        'myPayments': ['momo'],
+      });
+      expect(old.brands, contains('highlands'));
+      expect(old.brands, containsAll(['katinat', 'starbucks', 'phela']));
+      expect(old.brands, isNot(contains('phuclong'))); // turned off by the user
+    });
+
+    test('a chain the user turned off stays off', () {
+      final s = Settings.defaults.copyWith(brands: {'highlands'});
+      final back = Settings.fromJson(
+          jsonDecode(jsonEncode(s.toJson())) as Map<String, Object?>);
+      expect(back.brands, {'highlands'});
+    });
+  });
+
   testWidgets('onboarding saves choices and subscribes push', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -45,8 +65,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Follow only Highlands.
-    await tester.tap(find.text('Phúc Long'));
-    await tester.tap(find.text('Cộng Cà Phê'));
+    await tester.tap(find.text('Bỏ chọn hết'));
+    await tester.pump();
+    expect(find.text('Chọn hết'), findsOneWidget);
+    await tester.tap(find.text('Highlands Coffee'));
     await tester.pump();
     await tester.tap(find.text('Tiếp'));
     await tester.pumpAndSettle();

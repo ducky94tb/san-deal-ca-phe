@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:deal_core/deal_core.dart';
 
 import '../fetcher.dart';
@@ -30,6 +32,10 @@ class ScrapeContext {
 
 abstract class PromoSource {
   String get name;
+
+  /// Shortest time between two reads of this source. Sites that change
+  /// slowly (bank sitemaps) are read every few hours, not every run.
+  Duration get minInterval => Duration.zero;
 
   /// Returns the deals this source can see right now. Deals the source no
   /// longer lists are kept by the pipeline from the previous feed.
@@ -81,3 +87,47 @@ List<Deal> buildDeals({
       ),
   ];
 }
+
+/// Last non-empty path segment of [url].
+String lastSegment(Uri url) =>
+    url.pathSegments.lastWhere((s) => s.isNotEmpty, orElse: () => url.path);
+
+/// Titles written ALL CAPS ("STARBUCKS x ACB: MỘT CHẠM GIẢM NGAY…") in
+/// sentence case, keeping brand names and common acronyms as written.
+String readableTitle(String s, {List<Brand> brands = Brands.all}) {
+  final letters = s.replaceAll(RegExp(r'[^A-Za-zÀ-ỹ]'), '');
+  if (letters.isEmpty) return s;
+  final upper = letters.split('').where((c) => c != c.toLowerCase()).length;
+  if (upper / letters.length < 0.8) return s;
+  var out = s.toLowerCase();
+  out = out[0].toUpperCase() + out.substring(1);
+  for (final word in [..._acronyms, for (final b in brands) b.name]) {
+    out = out.replaceAll(
+        RegExp('(?<![\\p{L}])${RegExp.escape(word.toLowerCase())}(?![\\p{L}])',
+            unicode: true, caseSensitive: false),
+        word);
+  }
+  return out;
+}
+
+const _acronyms = [
+  'ACB', 'VND', 'VNĐ', 'QR', 'VNPAY', 'VPBank', 'Techcombank', 'MoMo', //
+  'SkyJoy', 'ZaloPay', 'ShopeePay', 'Visa', 'Mastercard', 'JCB', 'Apple Pay', 'Google Pay',
+];
+
+/// The JSON a Next.js page embeds in `<script id="__NEXT_DATA__">`.
+Map<String, Object?>? nextData(String html) {
+  final m = RegExp(r'<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)</script>').firstMatch(html);
+  if (m == null) return null;
+  return (jsonDecode(m[1]!) as Map).cast<String, Object?>();
+}
+
+/// `content` of `<meta property|name="key">`.
+String? metaContent(String html, String key) {
+  final m = RegExp('<meta[^>]+(?:property|name)="${RegExp.escape(key)}"[^>]+content="([^"]*)"')
+      .firstMatch(html);
+  return m == null ? null : decodeEntities(m[1]!);
+}
+
+String pageTitle(String html) =>
+    decodeEntities(RegExp(r'<title>([\s\S]*?)</title>').firstMatch(html)?[1] ?? '').trim();

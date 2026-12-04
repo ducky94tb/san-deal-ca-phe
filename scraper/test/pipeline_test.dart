@@ -53,4 +53,47 @@ void main() {
     final android = (msg['message'] as Map)['android'] as Map;
     expect((android['notification'] as Map)['channel_id'], 'hot_deals');
   });
+
+  test('slow sources run only after their interval, and --refresh forces them', () async {
+    final slow = _CountingSource('slow', const Duration(hours: 6));
+    final fast = _CountingSource('fast', Duration.zero);
+    ScrapeContext at(DateTime t) =>
+        ScrapeContext(fetcher: _NoFetch(), known: const {}, now: t, log: (_) {});
+
+    final t0 = DateTime(2026, 12, 4, 8);
+    final r1 = await runSources(sources: [slow, fast], ctx: at(t0), previous: null);
+    expect(r1.feed.sourcesCheckedAt, {'slow': t0, 'fast': t0});
+
+    final t1 = t0.add(const Duration(minutes: 30));
+    final r2 = await runSources(sources: [slow, fast], ctx: at(t1), previous: r1.feed);
+    expect((slow.calls, fast.calls), (1, 2));
+    expect(r2.feed.sourcesCheckedAt['slow'], t0); // carried forward
+    expect(r2.feed.deals.map((d) => d.id), contains('slow:1:highlands')); // kept
+
+    await runSources(sources: [slow], ctx: at(t1), previous: r2.feed, force: true);
+    expect(slow.calls, 2);
+
+    await runSources(sources: [slow], ctx: at(t0.add(const Duration(hours: 6))), previous: r2.feed);
+    expect(slow.calls, 3);
+  });
+}
+
+class _NoFetch implements Fetcher {
+  @override
+  Future<String> get(Uri url) => throw UnimplementedError();
+}
+
+class _CountingSource extends PromoSource {
+  _CountingSource(this.name, this.minInterval);
+  @override
+  final String name;
+  @override
+  final Duration minInterval;
+  int calls = 0;
+
+  @override
+  Future<List<Deal>> fetch(ScrapeContext ctx) async {
+    calls++;
+    return [d('$name:1:highlands', validTo: DateTime(2026, 12, 31))];
+  }
 }

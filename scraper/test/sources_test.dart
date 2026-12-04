@@ -124,4 +124,130 @@ void main() {
       expect(d.title, startsWith('Chỉ 1 skypoint'));
     });
   });
+
+  group('Techcombank', () {
+    const offer = 'https://techcombank.com/khach-hang-ca-nhan/uu-dai/'
+        'uu-dai-13k-khi-thanh-toan-bang-the-techcombank-visa-tai-starbucks';
+
+    test('reads brand offers from the sitemap, description first', () async {
+      final f = FakeFetcher({
+        TechcombankSource.sitemapUrl.toString(): fixture('techcombank_sitemap.xml'),
+        offer: fixture('techcombank_offer.html'),
+      });
+      final deals = await TechcombankSource().fetch(ctx(f));
+
+      // Only offer pages naming a brand are opened (the second Starbucks
+      // offer is missing from the fake site and skipped).
+      expect(f.requested, hasLength(3));
+      expect(f.requested.where((u) => u.contains('china-airlines')), isEmpty);
+      expect(f.requested.where((u) => u.contains('highlands-gioi-thieu')), isEmpty);
+      final d = deals.single;
+      expect(d.id, 'techcombank:uu-dai-13k-khi-thanh-toan-bang-the-techcombank-visa-tai-starbucks:starbucks');
+      expect(d.source, DealSource.techcombank);
+      expect(d.title, startsWith('Giảm 25,000VND'));
+      expect(d.type, DealType.amountOff);
+      expect(d.amountOff, 25000);
+      expect(d.validTo, DateTime(2026, 9, 30));
+      expect(d.payments, {PaymentMethod.techcombank});
+      expect(d.imageUrl, startsWith('https://techcombank.com/content/dam/'));
+    });
+
+    test('known offers are not opened again', () async {
+      final f = FakeFetcher({
+        TechcombankSource.sitemapUrl.toString(): fixture('techcombank_sitemap.xml'),
+      });
+      final known = {
+        for (final slug in [
+          'uu-dai-13k-khi-thanh-toan-bang-the-techcombank-visa-tai-starbucks',
+          'uu-dai-mua-do-uong-tai-starbucks-voi-the-thanh-toan-eco',
+        ])
+          'techcombank:$slug:starbucks': Deal(
+              id: 'techcombank:$slug:starbucks',
+              brandId: 'starbucks',
+              source: DealSource.techcombank,
+              title: '',
+              type: DealType.other),
+      };
+      // The eco offer's slug is longer in the sitemap; only exact ids count.
+      await TechcombankSource().fetch(ctx(f, known: known));
+      expect(f.requested.where((u) => u.contains('uu-dai-13k')), isEmpty);
+    });
+  });
+
+  group('ACB', () {
+    const offer = 'https://acb.com.vn/uu-dai-the/'
+        'starbucks-x-acb-mot-cham-giam-ngay-40000-vnd-cho-combo-breakfast';
+
+    test('follows the sitemap index and reads the embedded offer', () async {
+      final f = FakeFetcher({
+        AcbSource.sitemapUrl.toString():
+            '<sitemapindex><sitemap><loc>https://acb.com.vn/sitemap-0.xml</loc></sitemap></sitemapindex>',
+        'https://acb.com.vn/sitemap-0.xml': fixture('acb_sitemap.xml'),
+        offer: fixture('acb_offer.html'),
+      });
+      final c = ScrapeContext(
+          fetcher: f, known: const {}, now: DateTime(2026, 10, 1), log: (_) {});
+      final deals = await AcbSource().fetch(c);
+
+      // The ACB Rewards page and the airline offer are not opened.
+      expect(f.requested, [
+        AcbSource.sitemapUrl.toString(),
+        'https://acb.com.vn/sitemap-0.xml',
+        offer,
+      ]);
+      final d = deals.single;
+      expect(d.id, 'acb:starbucks-x-acb-mot-cham-giam-ngay-40000-vnd-cho-combo-breakfast:starbucks');
+      expect(d.title, 'Starbucks x ACB: một chạm giảm ngay 40.000 VND cho combo breakfast');
+      expect(d.summary, contains('Combo Breakfast'));
+      expect(d.amountOff, 40000);
+      expect(d.validFrom, DateTime(2026, 9, 8));
+      expect(d.validTo, DateTime(2026, 11, 5));
+      expect(d.payments, {PaymentMethod.acb});
+    });
+
+    test('offers that ended long ago are dropped', () async {
+      final f = FakeFetcher({
+        AcbSource.sitemapUrl.toString(): fixture('acb_sitemap.xml'),
+        offer: fixture('acb_offer.html'),
+      });
+      expect(await AcbSource().fetch(ctx(f)), isEmpty); // ctx is 29/11/2026
+    });
+  });
+
+  group('VNPAY', () {
+    const post = 'https://vnpay.vn/ghe-phuc-long-giam-15k-vnpay-qr-0zthzie38txg';
+
+    test('reads recent drink posts from the sitemap', () async {
+      final f = FakeFetcher({
+        VnpaySource.sitemapUrl.toString(): fixture('vnpay_sitemap.xml'),
+        post: fixture('vnpay_post.html'),
+      });
+      final deals = await VnpaySource().fetch(ctx(f));
+
+      // The 2020 Phúc Long coupon is too old and the instalment post is not
+      // about drinks; the ice-cream & milk-tea post is tried (404 here).
+      expect(f.requested, unorderedEquals([
+        VnpaySource.sitemapUrl.toString(),
+        post,
+        'https://vnpay.vn/ru-ban-an-kem-tra-sua-giam-15k-vnpay-0li82g9xjc3d',
+      ]));
+      final d = deals.single;
+      expect(d.id, 'vnpay:ghe-phuc-long-giam-15k-vnpay-qr-0zthzie38txg:phuclong');
+      expect(d.title, 'Ghé Phúc Long, nhận ưu đãi 15.000 đồng khi thanh toán bằng VNPAY-QR');
+      expect(d.type, DealType.amountOff);
+      expect(d.amountOff, 15000);
+      expect(d.minOrder, 120000);
+      expect(d.codes, ['VNPAYPL26']);
+      expect(d.validTo, DateTime(2026, 12, 31));
+      expect(d.publishedAt, DateTime(2026, 8, 28));
+      expect(d.payments, {PaymentMethod.vnpay});
+    });
+  });
+
+  test('readableTitle fixes ALL CAPS but keeps names', () {
+    expect(readableTitle('PHÚC LONG GIẢM 20K KHI THANH TOÁN QUA VNPAY'),
+        'Phúc Long giảm 20k khi thanh toán qua VNPAY');
+    expect(readableTitle('Highlands mua 1 tặng 1'), 'Highlands mua 1 tặng 1');
+  });
 }
+

@@ -26,6 +26,9 @@ enum DealSource {
   momo('MoMo'),
   vpbank('VPBank'),
   skyjoy('SkyJoy'),
+  techcombank('Techcombank'),
+  acb('ACB'),
+  vnpay('VNPAY'),
   manual('Tự thêm');
 
   const DealSource(this.label);
@@ -180,14 +183,27 @@ class Deal {
 
 /// The published feed the app downloads.
 class DealFeed {
-  const DealFeed({required this.generatedAt, required this.deals});
+  const DealFeed({
+    required this.generatedAt,
+    required this.deals,
+    this.sourcesCheckedAt = const {},
+  });
 
   final DateTime generatedAt;
   final List<Deal> deals;
 
+  /// When each source last ran successfully. The scraper uses it to read
+  /// slow-changing sites (bank sitemaps) every few hours, not every run.
+  final Map<String, DateTime> sourcesCheckedAt;
+
   Map<String, Object?> toJson() => {
         'version': 1,
         'generatedAt': generatedAt.toUtc().toIso8601String(),
+        if (sourcesCheckedAt.isNotEmpty)
+          'sourcesCheckedAt': {
+            for (final e in sourcesCheckedAt.entries)
+              e.key: e.value.toUtc().toIso8601String(),
+          },
         'deals': [for (final d in deals) d.toJson()],
       };
 
@@ -198,5 +214,9 @@ class DealFeed {
           for (final d in (j['deals'] as List? ?? const []))
             Deal.fromJson((d as Map).cast<String, Object?>()),
         ],
+        sourcesCheckedAt: {
+          for (final e in ((j['sourcesCheckedAt'] as Map?) ?? const {}).entries)
+            if (DateTime.tryParse('${e.value}') case final t?) '${e.key}': t,
+        },
       );
 }

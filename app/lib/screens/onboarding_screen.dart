@@ -160,6 +160,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           title: 'Bạn hay uống ở đâu?',
           subtitle: 'Chọn ít nhất một quán. Đổi lại bất cứ lúc nào trong Cài đặt.',
           children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => setState(() => _brands =
+                    _brands.length == Brands.all.length
+                        ? {}
+                        : Brands.all.map((b) => b.id).toSet()),
+                child: Text(_brands.length == Brands.all.length ? 'Bỏ chọn hết' : 'Chọn hết'),
+              ),
+            ),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final b in Brands.all)
                 FilterChip(

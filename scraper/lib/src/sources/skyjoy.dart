@@ -4,18 +4,22 @@ import 'source.dart';
 
 /// SkyJoy (Vietjet loyalty) partner news, via WordPress' public RSS search
 /// feed: one request per brand, full post text included.
-class SkyjoySource implements PromoSource {
+class SkyjoySource extends PromoSource {
   static Uri feedFor(String keyword) => Uri.parse(
       'https://skyjoy.vietjetair.com/feed/?s=${Uri.encodeQueryComponent(keyword)}');
 
   @override
   String get name => 'skyjoy';
 
+  /// One search request per brand, so not every run.
+  @override
+  Duration get minInterval => const Duration(hours: 3);
+
   @override
   Future<List<Deal>> fetch(ScrapeContext ctx) async {
     final byId = <String, Deal>{};
     for (final brand in ctx.brands) {
-      final xml = await ctx.fetcher.get(feedFor(brand.keywords.first));
+      final xml = await ctx.fetcher.get(feedFor(brand.searchTerm));
       for (final item in parseRss(xml)) {
         final deals = skyjoyDeals(item, ctx);
         for (final d in deals) {
@@ -42,7 +46,7 @@ List<Deal> skyjoyDeals(RssItem item, ScrapeContext ctx) {
     idPrefix: 'skyjoy:$slug',
     brands: brands,
     source: DealSource.skyjoy,
-    title: _titleCase(item.title),
+    title: readableTitle(item.title, brands: ctx.brands),
     summary: summary,
     body: htmlToText(item.contentHtml),
     url: item.link,
@@ -50,14 +54,6 @@ List<Deal> skyjoyDeals(RssItem item, ScrapeContext ctx) {
     publishedAt: item.pubDate,
     forcedPayments: {PaymentMethod.skyjoy},
   );
-}
-
-/// SkyJoy titles are often ALL CAPS; make them readable.
-String _titleCase(String s) {
-  final letters = s.replaceAll(RegExp(r'[^A-Za-zÀ-ỹ]'), '');
-  if (letters.isEmpty || letters != letters.toUpperCase()) return s;
-  final lower = s.toLowerCase();
-  return lower.isEmpty ? lower : lower[0].toUpperCase() + lower.substring(1);
 }
 
 class RssItem {
