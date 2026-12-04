@@ -138,6 +138,43 @@ class SavedDeal {
       );
 }
 
+/// One use of a deal, with what the user says it saved.
+class UsedDeal {
+  const UsedDeal({
+    required this.id,
+    required this.dealId,
+    required this.brandId,
+    required this.title,
+    required this.amountVnd,
+    required this.usedAt,
+  });
+
+  final String id;
+  final String dealId;
+  final String brandId;
+  final String title;
+  final int amountVnd;
+  final DateTime usedAt;
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'dealId': dealId,
+        'brand': brandId,
+        'title': title,
+        'amount': amountVnd,
+        'usedAt': usedAt.toIso8601String(),
+      };
+
+  factory UsedDeal.fromJson(Map<String, Object?> j) => UsedDeal(
+        id: j['id'] as String,
+        dealId: j['dealId'] as String,
+        brandId: j['brand'] as String,
+        title: j['title'] as String? ?? '',
+        amountVnd: (j['amount'] as num?)?.toInt() ?? 0,
+        usedAt: DateTime.tryParse(j['usedAt'] as String? ?? '') ?? DateTime(2000),
+      );
+}
+
 class AppState extends ChangeNotifier {
   AppState(this._prefs, {http.Client? client, DateTime Function()? clock})
       : _client = client ?? http.Client(),
@@ -147,6 +184,7 @@ class AppState extends ChangeNotifier {
   static const _kFeed = 'feed.v1';
   static const _kManual = 'manual.v1';
   static const _kSaved = 'saved.v1';
+  static const _kUsed = 'used.v1';
 
   final SharedPreferences _prefs;
   final http.Client _client;
@@ -158,6 +196,9 @@ class AppState extends ChangeNotifier {
 
   /// Oldest first.
   List<SavedDeal> saved = [];
+
+  /// Oldest first.
+  List<UsedDeal> used = [];
   bool loading = false;
   String? error;
 
@@ -181,6 +222,13 @@ class AppState extends ChangeNotifier {
       saved = [
         for (final e in jsonDecode(sv) as List)
           SavedDeal.fromJson((e as Map).cast<String, Object?>()),
+      ];
+    }
+    final u = _prefs.getString(_kUsed);
+    if (u != null) {
+      used = [
+        for (final e in jsonDecode(u) as List)
+          UsedDeal.fromJson((e as Map).cast<String, Object?>()),
       ];
     }
     notifyListeners();
@@ -260,6 +308,47 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     await _prefs.setString(
         _kSaved, jsonEncode([for (final s in saved) s.toJson()]));
+  }
+
+  Future<UsedDeal> addUsed(Deal d, int amountVnd) async {
+    final t = now;
+    // Unique even when two uses share a clock tick.
+    var id = '${t.microsecondsSinceEpoch}-${d.id}';
+    for (var n = 2; used.any((u) => u.id == id); n++) {
+      id = '${t.microsecondsSinceEpoch}-$n-${d.id}';
+    }
+    final u = UsedDeal(
+      id: id,
+      dealId: d.id,
+      brandId: d.brandId,
+      title: d.title,
+      amountVnd: amountVnd,
+      usedAt: t,
+    );
+    used = [...used, u];
+    await _saveUsed();
+    return u;
+  }
+
+  Future<void> removeUsed(String id) async {
+    used = used.where((u) => u.id != id).toList();
+    await _saveUsed();
+  }
+
+  int timesUsed(String dealId) => used.where((u) => u.dealId == dealId).length;
+
+  /// What the user saved in a calendar month (phone time), newest first.
+  ({int total, List<UsedDeal> items}) savingsFor(int year, int month) {
+    final items = [
+      for (final u in used.reversed)
+        if (u.usedAt.year == year && u.usedAt.month == month) u,
+    ];
+    return (total: items.fold(0, (sum, u) => sum + u.amountVnd), items: items);
+  }
+
+  Future<void> _saveUsed() async {
+    notifyListeners();
+    await _prefs.setString(_kUsed, jsonEncode([for (final u in used) u.toJson()]));
   }
 
   List<Deal> get allDeals => [...?feed?.deals, ...manual];

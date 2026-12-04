@@ -53,6 +53,8 @@ class Telemetry {
   void dealOpened(Deal d) => _log('deal_open', _deal(d));
   void codeCopied(Deal d) => _log('code_copy', _deal(d));
   void sourceOpened(Deal d) => _log('source_open', _deal(d));
+  void dealSaved(Deal d) => _log('deal_save', _deal(d));
+  void dealUsed(Deal d) => _log('deal_used', _deal(d));
   void manualDealAdded(Deal d) => _log('manual_deal_add', {'brand': d.brandId});
   void onboardingDone({
     required int brands,
