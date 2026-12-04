@@ -19,6 +19,7 @@ class Settings {
     this.onlyUsable = true,
     this.onboarded = false,
     this.shareStats = true,
+    this.remindSaved = true,
   });
 
   /// Payment methods the user has. Deals needing none of these are hidden
@@ -38,6 +39,9 @@ class Settings {
   /// Send anonymous usage events and crash reports.
   final bool shareStats;
 
+  /// Notify the day before a saved deal ends.
+  final bool remindSaved;
+
   static Settings get defaults => Settings(
         myPayments: PaymentMethod.values.toSet(),
         brands: Brands.all.map((b) => b.id).toSet(),
@@ -52,6 +56,7 @@ class Settings {
     bool? onlyUsable,
     bool? onboarded,
     bool? shareStats,
+    bool? remindSaved,
   }) =>
       Settings(
         myPayments: myPayments ?? this.myPayments,
@@ -62,6 +67,7 @@ class Settings {
         onlyUsable: onlyUsable ?? this.onlyUsable,
         onboarded: onboarded ?? this.onboarded,
         shareStats: shareStats ?? this.shareStats,
+        remindSaved: remindSaved ?? this.remindSaved,
       );
 
   Map<String, Object?> toJson() => {
@@ -76,6 +82,7 @@ class Settings {
         'onlyUsable': onlyUsable,
         'onboarded': onboarded,
         'shareStats': shareStats,
+        'remindSaved': remindSaved,
       };
 
   factory Settings.fromJson(Map<String, Object?> j) {
@@ -101,6 +108,7 @@ class Settings {
       // who already set the app up.
       onboarded: j['onboarded'] as bool? ?? true,
       shareStats: j['shareStats'] as bool? ?? d.shareStats,
+      remindSaved: j['remindSaved'] as bool? ?? d.remindSaved,
     );
   }
 }
@@ -114,6 +122,22 @@ Iterable<String> _newBrands(Object? known) {
   return Brands.all.map((b) => b.id).where((id) => !k.contains(id));
 }
 
+/// A deal the user kept, copied whole so it outlives the feed.
+class SavedDeal {
+  const SavedDeal(this.deal, this.savedAt);
+
+  final Deal deal;
+  final DateTime savedAt;
+
+  Map<String, Object?> toJson() =>
+      {'deal': deal.toJson(), 'savedAt': savedAt.toIso8601String()};
+
+  factory SavedDeal.fromJson(Map<String, Object?> j) => SavedDeal(
+        Deal.fromJson((j['deal'] as Map).cast<String, Object?>()),
+        DateTime.tryParse(j['savedAt'] as String? ?? '') ?? DateTime(2000),
+      );
+}
+
 class AppState extends ChangeNotifier {
   AppState(this._prefs, {http.Client? client, DateTime Function()? clock})
       : _client = client ?? http.Client(),
@@ -122,6 +146,7 @@ class AppState extends ChangeNotifier {
   static const _kSettings = 'settings.v1';
   static const _kFeed = 'feed.v1';
   static const _kManual = 'manual.v1';
+  static const _kSaved = 'saved.v1';
 
   final SharedPreferences _prefs;
   final http.Client _client;
@@ -130,6 +155,9 @@ class AppState extends ChangeNotifier {
   Settings settings = Settings.defaults;
   DealFeed? feed;
   List<Deal> manual = [];
+
+  /// Oldest first.
+  List<SavedDeal> saved = [];
   bool loading = false;
   String? error;
 
@@ -146,6 +174,13 @@ class AppState extends ChangeNotifier {
       manual = [
         for (final d in jsonDecode(m) as List)
           Deal.fromJson((d as Map).cast<String, Object?>()),
+      ];
+    }
+    final sv = _prefs.getString(_kSaved);
+    if (sv != null) {
+      saved = [
+        for (final e in jsonDecode(sv) as List)
+          SavedDeal.fromJson((e as Map).cast<String, Object?>()),
       ];
     }
     notifyListeners();
@@ -172,6 +207,7 @@ class AppState extends ChangeNotifier {
       }
       feed = DealFeed.fromJson(_decode(body));
       await _prefs.setString(_kFeed, body);
+      await _refreshSaved();
     } catch (e) {
       error = 'Không tải được deal mới ($e). Đang hiện bản đã lưu.';
     } finally {
@@ -202,11 +238,40 @@ class AppState extends ChangeNotifier {
         _kManual, jsonEncode([for (final d in manual) d.toJson()]));
   }
 
+  bool isSaved(String id) => saved.any((s) => s.deal.id == id);
+
+  Future<void> toggleSaved(Deal d) async {
+    saved = isSaved(d.id)
+        ? saved.where((s) => s.deal.id != d.id).toList()
+        : [...saved, SavedDeal(d, now)];
+    await _saveSaved();
+  }
+
+  /// Saved copies take the feed's latest details for the same deal.
+  Future<void> _refreshSaved() async {
+    if (saved.isEmpty) return;
+    final fresh = {for (final d in allDeals) d.id: d};
+    if (!saved.any((s) => fresh.containsKey(s.deal.id))) return;
+    saved = [for (final s in saved) SavedDeal(fresh[s.deal.id] ?? s.deal, s.savedAt)];
+    await _saveSaved();
+  }
+
+  Future<void> _saveSaved() async {
+    notifyListeners();
+    await _prefs.setString(
+        _kSaved, jsonEncode([for (final s in saved) s.toJson()]));
+  }
+
   List<Deal> get allDeals => [...?feed?.deals, ...manual];
 
+  /// Any deal the app knows: the feed, the user's own, and saved copies of
+  /// deals that have since left the feed.
   Deal? byId(String id) {
     for (final d in allDeals) {
       if (d.id == id) return d;
+    }
+    for (final s in saved) {
+      if (s.deal.id == id) return s.deal;
     }
     return null;
   }
