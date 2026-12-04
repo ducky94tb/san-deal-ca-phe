@@ -1,4 +1,5 @@
 import 'brands.dart';
+import 'format.dart';
 
 enum DealType {
   /// Free drink/item (0đ, "miễn phí", "tặng 1 ly"...).
@@ -135,6 +136,8 @@ class Deal {
         if (url != null) 'url': url,
         if (imageUrl != null) 'imageUrl': imageUrl,
         'type': type.name,
+        // For readers without this package (the home-screen widgets).
+        'headline': dealHeadline(this),
         if (amountOff != null) 'amountOff': amountOff,
         if (percentOff != null) 'percentOff': percentOff,
         if (maxDiscount != null) 'maxDiscount': maxDiscount,

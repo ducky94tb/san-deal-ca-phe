@@ -30,6 +30,23 @@ void main() {
     expect(feed.deals.firstWhere((x) => x.id == 'b').firstSeenAt, now);
   });
 
+  test('feed deals are sorted by compareDeals (the widgets rely on it)', () {
+    final (feed, _) = mergeFeed(null, [
+      d('not-hot', type: DealType.amountOff, validTo: DateTime(2026, 12, 20)),
+      d('bogo', validTo: DateTime(2026, 12, 31)),
+      Deal(
+        id: 'off30',
+        brandId: 'highlands',
+        source: DealSource.momo,
+        title: 'off30',
+        type: DealType.amountOff,
+        amountOff: 30000,
+        validTo: DateTime(2026, 12, 10),
+      ),
+    ], now);
+    expect(feed.deals.map((x) => x.id), ['off30', 'bogo', 'not-hot']);
+  });
+
   test('drops long-expired and very old undated deals', () {
     final (feed, added) = mergeFeed(null, [
       d('recently-expired', validTo: DateTime(2026, 11, 25)),

@@ -8,6 +8,7 @@ class Brand {
     required this.name,
     required this.keywords,
     required this.colorHex,
+    required this.typicalPrice,
     this.names = const [],
   });
 
@@ -27,6 +28,10 @@ class Brand {
 
   /// Accent colour for chips/cards in the app (0xAARRGGBB).
   final int colorHex;
+
+  /// Price of a common drink in VND, used to prefill how much a
+  /// buy-one-get-one or free-drink deal saved. A rough estimate.
+  final int typicalPrice;
 
   /// What sources should search for.
   String get searchTerm =>
@@ -50,36 +55,42 @@ class Brands {
     name: 'Highlands Coffee',
     keywords: ['highlands', 'highland coffee', 'highlandscoffee'],
     colorHex: 0xFFB22830,
+    typicalPrice: 45000,
   );
   static const phucLong = Brand(
     id: 'phuclong',
     name: 'Phúc Long',
     keywords: ['phuc long', 'phuclong'],
     colorHex: 0xFF0B6E3A,
+    typicalPrice: 55000,
   );
   static const cong = Brand(
     id: 'cong',
     name: 'Cộng Cà Phê',
     keywords: ['cong ca phe', 'cong caphe', 'cong coffee', 'congcaphe'],
     colorHex: 0xFF4E5B31,
+    typicalPrice: 45000,
   );
   static const katinat = Brand(
     id: 'katinat',
     name: 'Katinat',
     keywords: ['katinat'],
     colorHex: 0xFF1F3A5F,
+    typicalPrice: 50000,
   );
   static const coffeeHouse = Brand(
     id: 'tch',
     name: 'The Coffee House',
     keywords: ['the coffee house', 'thecoffeehouse'],
     colorHex: 0xFFE67E22,
+    typicalPrice: 50000,
   );
   static const starbucks = Brand(
     id: 'starbucks',
     name: 'Starbucks',
     keywords: ['starbucks'],
     colorHex: 0xFF00704A,
+    typicalPrice: 90000,
   );
   static const pheLa = Brand(
     id: 'phela',
@@ -87,42 +98,49 @@ class Brands {
     keywords: ['phela'],
     names: ['Phê La', 'PHÊ LA', 'Phê la'],
     colorHex: 0xFF7A5C3E,
+    typicalPrice: 55000,
   );
   static const trungNguyen = Brand(
     id: 'trungnguyen',
     name: 'Trung Nguyên E-Coffee',
     keywords: ['trung nguyen e-coffee', 'trung nguyen e coffee', 'trung nguyen legend', 'e-coffee'],
     colorHex: 0xFF5D2E0C,
+    typicalPrice: 45000,
   );
   static const gongCha = Brand(
     id: 'gongcha',
     name: 'Gong Cha',
     keywords: ['gong cha', 'gongcha'],
     colorHex: 0xFF9E1B32,
+    typicalPrice: 55000,
   );
   static const tocotoco = Brand(
     id: 'tocotoco',
     name: 'TocoToco',
     keywords: ['tocotoco', 'toco toco'],
     colorHex: 0xFFC2185B,
+    typicalPrice: 40000,
   );
   static const mixue = Brand(
     id: 'mixue',
     name: 'Mixue',
     keywords: ['mixue'],
     colorHex: 0xFFE53935,
+    typicalPrice: 25000,
   );
   static const bobapop = Brand(
     id: 'bobapop',
     name: 'Bobapop',
     keywords: ['bobapop', 'boba pop'],
     colorHex: 0xFF6A1B9A,
+    typicalPrice: 40000,
   );
   static const passio = Brand(
     id: 'passio',
     name: 'Passio Coffee',
     keywords: ['passio'],
     colorHex: 0xFF37474F,
+    typicalPrice: 40000,
   );
 
   static const all = [
