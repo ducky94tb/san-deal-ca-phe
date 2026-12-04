@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firebase_options.dart';
+import 'home_widget_bridge.dart';
 import 'push.dart';
 import 'reminders.dart';
 import 'screens/deal_detail_screen.dart';
@@ -38,6 +40,7 @@ Future<void> main() async {
     push: push,
     telemetry: telemetry,
     reminders: LocalReminders(),
+    widgets: HomeWidgetStore.start,
   ));
   unawaited(state.refresh());
   if (!firebase) return;
@@ -54,12 +57,16 @@ class SanDealApp extends StatefulWidget {
     required this.push,
     this.telemetry = const Telemetry.off(),
     this.reminders,
+    this.widgets,
   });
 
   final AppState state;
   final PushService push;
   final Telemetry telemetry;
   final Reminders? reminders;
+
+  /// Null in tests: no home-screen widgets.
+  final Future<WidgetStore> Function()? widgets;
 
   @override
   State<SanDealApp> createState() => _SanDealAppState();
@@ -76,6 +83,7 @@ class _SanDealAppState extends State<SanDealApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _startReminders();
+    _startWidgets();
     _subs
       ..add(widget.push.openedDeals.listen(_openDeal))
       ..add(widget.push.foregroundMessages.listen((m) async {
@@ -89,6 +97,45 @@ class _SanDealAppState extends State<SanDealApp> with WidgetsBindingObserver {
               : null,
         ));
       }));
+  }
+
+  WidgetStore? _widgetStore;
+  String? _widgetKey;
+
+  Future<void> _startWidgets() async {
+    final start = widget.widgets;
+    if (start == null) return;
+    try {
+      _widgetStore = await start();
+      _subs.add(HomeWidget.widgetClicked.listen(_openFromWidget));
+      _openFromWidget(await HomeWidget.initiallyLaunchedFromHomeWidget());
+    } catch (e) {
+      debugPrint('Home widget off: $e');
+      return;
+    }
+    widget.state.addListener(_pushWidgetData);
+    await _pushWidgetData();
+  }
+
+  void _openFromWidget(Uri? uri) {
+    final id = dealIdFromWidgetUri(uri);
+    if (id != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openDeal(id));
+    }
+  }
+
+  /// Hands the widgets new filters or a new feed.
+  Future<void> _pushWidgetData() async {
+    final s = widget.state;
+    final key = '${s.feed?.generatedAt} ${s.settings.brands} '
+        '${s.settings.myPayments} ${s.settings.onlyUsable}';
+    if (key == _widgetKey) return;
+    _widgetKey = key;
+    try {
+      await pushWidgetData(_widgetStore!, s);
+    } catch (e) {
+      debugPrint('Home widget: $e');
+    }
   }
 
   Future<void> _startReminders() async {
@@ -138,6 +185,7 @@ class _SanDealAppState extends State<SanDealApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.state.removeListener(_syncReminders);
+    widget.state.removeListener(_pushWidgetData);
     for (final s in _subs) {
       s.cancel();
     }
