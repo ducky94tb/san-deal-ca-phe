@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firebase_options.dart';
 import 'push.dart';
+import 'reminders.dart';
 import 'screens/deal_detail_screen.dart';
 import 'screens/deals_screen.dart';
 import 'screens/onboarding_screen.dart';
@@ -32,7 +33,12 @@ Future<void> main() async {
     debugPrint('Firebase off: $e');
   }
 
-  runApp(SanDealApp(state: state, push: push, telemetry: telemetry));
+  runApp(SanDealApp(
+    state: state,
+    push: push,
+    telemetry: telemetry,
+    reminders: LocalReminders(),
+  ));
   unawaited(state.refresh());
   if (!firebase) return;
   await push.init();
@@ -47,11 +53,13 @@ class SanDealApp extends StatefulWidget {
     required this.state,
     required this.push,
     this.telemetry = const Telemetry.off(),
+    this.reminders,
   });
 
   final AppState state;
   final PushService push;
   final Telemetry telemetry;
+  final Reminders? reminders;
 
   @override
   State<SanDealApp> createState() => _SanDealAppState();
@@ -61,11 +69,13 @@ class _SanDealAppState extends State<SanDealApp> with WidgetsBindingObserver {
   final _nav = GlobalKey<NavigatorState>();
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   final _subs = <StreamSubscription<Object?>>[];
+  String? _remindersKey;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _startReminders();
     _subs
       ..add(widget.push.openedDeals.listen(_openDeal))
       ..add(widget.push.foregroundMessages.listen((m) async {
@@ -79,6 +89,35 @@ class _SanDealAppState extends State<SanDealApp> with WidgetsBindingObserver {
               : null,
         ));
       }));
+  }
+
+  Future<void> _startReminders() async {
+    final r = widget.reminders;
+    if (r == null) return;
+    try {
+      // A tap can arrive before the first frame (it launched the app).
+      await r.init(
+          onTap: (id) => WidgetsBinding.instance
+              .addPostFrameCallback((_) => _openDeal(id)));
+    } catch (e) {
+      debugPrint('Reminders off: $e');
+      return;
+    }
+    widget.state.addListener(_syncReminders);
+    await _syncReminders(force: true);
+  }
+
+  /// Reschedules when saved deals or the setting change, and once per launch
+  /// (time zone or clock may have changed since).
+  Future<void> _syncReminders({bool force = false}) async {
+    final s = widget.state;
+    final key = [
+      s.settings.remindSaved,
+      for (final x in s.saved) '${x.deal.id}@${x.deal.validTo}',
+    ].join('|');
+    if (!force && key == _remindersKey) return;
+    _remindersKey = key;
+    await syncReminders(widget.reminders!, s);
   }
 
   @override
@@ -98,6 +137,7 @@ class _SanDealAppState extends State<SanDealApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.state.removeListener(_syncReminders);
     for (final s in _subs) {
       s.cancel();
     }
@@ -115,6 +155,7 @@ class _SanDealAppState extends State<SanDealApp> with WidgetsBindingObserver {
       state: widget.state,
       push: widget.push,
       telemetry: widget.telemetry,
+      reminders: widget.reminders,
       child: MaterialApp(
         title: 'Săn Deal Cà Phê',
         navigatorKey: _nav,

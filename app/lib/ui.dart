@@ -2,6 +2,7 @@ import 'package:deal_core/deal_core.dart';
 import 'package:flutter/material.dart';
 
 import 'push.dart';
+import 'reminders.dart';
 import 'state.dart';
 import 'telemetry.dart';
 
@@ -12,11 +13,15 @@ class AppScope extends InheritedNotifier<AppState> {
     required AppState state,
     required this.push,
     this.telemetry = const Telemetry.off(),
+    this.reminders,
     required super.child,
   }) : super(notifier: state);
 
   final PushService push;
   final Telemetry telemetry;
+
+  /// Null in tests that don't need reminders.
+  final Reminders? reminders;
 
   static AppScope _of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!;
@@ -24,6 +29,8 @@ class AppScope extends InheritedNotifier<AppState> {
   static PushService pushOf(BuildContext context) => _of(context).push;
   static Telemetry telemetryOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<AppScope>()!.telemetry;
+  static Reminders? remindersOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppScope>()!.reminders;
 }
 
 Color brandColor(String brandId) {
