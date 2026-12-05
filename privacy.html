@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chính sách quyền riêng tư – Săn Deal</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="">
+    <h1>Chính sách quyền riêng tư</h1>
+  </header>
+  <p class="muted">Áp dụng cho ứng dụng Săn Deal trên Android và iOS. Cập nhật: 04/12/2026.</p>
+
+  <p>Săn Deal <strong>không có tài khoản</strong>, không hỏi tên, số điện thoại, email hay vị trí của bạn,
+    không hiển thị quảng cáo và không bán dữ liệu.</p>
+
+  <h2>Dữ liệu chỉ nằm trên điện thoại của bạn</h2>
+  <ul>
+    <li>Cài đặt: quán bạn theo dõi, ví/thẻ bạn có, mức "deal hời", lựa chọn thông báo.</li>
+    <li>Deal bạn tự thêm bằng cách dán nội dung.</li>
+    <li>Deal bạn đã lưu, và những lần bạn bấm "Tôi đã dùng" cùng số tiền bạn nhập (bộ đếm tiết kiệm).</li>
+    <li>Bản lưu danh sách deal để xem khi không có mạng.</li>
+  </ul>
+  <p>Nhắc deal đã lưu sắp hết hạn là thông báo do chính điện thoại đặt lịch, không qua máy chủ nào.
+    Widget màn hình chính tự tải danh sách deal công khai (cùng tệp app tải) và không gửi gì đi.
+    Ảnh tổng kết tiết kiệm chỉ được chia sẻ khi bạn bấm "Chia sẻ" và chọn nơi gửi.</p>
+  <p>Gỡ app là xoá hết những dữ liệu này.</p>
+
+  <h2>Dữ liệu gửi đi và lý do</h2>
+  <table>
+    <tr><th>Dữ liệu</th><th>Gửi tới</th><th>Để làm gì</th></tr>
+    <tr>
+      <td>Mã nhận thông báo của thiết bị (token) và danh sách chủ đề bạn theo dõi
+        (ví dụ: deal hời của một quán, ví/thẻ bạn có)</td>
+      <td>Google Firebase Cloud Messaging</td>
+      <td>Gửi thông báo deal hời chỉ cho người theo dõi quán đó và có ví/thẻ phù hợp. Tắt thông báo trong Cài đặt
+        thì app huỷ theo dõi mọi chủ đề.</td>
+    </tr>
+    <tr>
+      <td>Báo lỗi: thông tin sự cố, dòng máy, phiên bản hệ điều hành và app, mã cài đặt ngẫu nhiên</td>
+      <td>Google Firebase Crashlytics</td>
+      <td>Tìm và sửa lỗi làm app bị thoát. Chỉ khi bật "Gửi thống kê ẩn danh".</td>
+    </tr>
+    <tr>
+      <td>Thống kê sử dụng: lần mở app, mở deal, sao chép mã, mở trang gốc (kèm quán và loại deal),
+        mã cài đặt ngẫu nhiên</td>
+      <td>Google Analytics for Firebase</td>
+      <td>Biết tính năng nào hữu ích để cải thiện app. Chỉ khi bật "Gửi thống kê ẩn danh".</td>
+    </tr>
+    <tr>
+      <td>Yêu cầu tải danh sách deal (địa chỉ IP, như mọi trang web)</td>
+      <td>GitHub Pages</td>
+      <td>Tải danh sách deal mới nhất.</td>
+    </tr>
+  </table>
+  <p>Deal bạn tự thêm và ví/thẻ cụ thể của bạn không được gửi kèm thống kê.
+    Bạn có thể bật hoặc tắt "Gửi thống kê ẩn danh" bất cứ lúc nào trong <em>Cài đặt → Giới thiệu</em>.</p>
+  <p>Google xử lý dữ liệu theo
+    <a href="https://firebase.google.com/support/privacy">chính sách quyền riêng tư của Firebase</a>.
+    Báo lỗi được giữ tối đa 90 ngày, thống kê sử dụng tối đa 14 tháng.</p>
+
+  <h2>Trẻ em</h2>
+  <p>App dành cho người dùng phổ thông, không nhắm tới trẻ em dưới 13 tuổi.</p>
+
+  <h2>Nội dung bên thứ ba</h2>
+  <p>Deal được tổng hợp từ trang công khai của ví điện tử, ngân hàng và chương trình khách hàng thân thiết.
+    Khi bạn bấm "Xem thể lệ đầy đủ", trang gốc mở trong trình duyệt và chịu chính sách của trang đó.</p>
+
+  <h2>Liên hệ</h2>
+  <p>Câu hỏi về quyền riêng tư, yêu cầu gỡ nội dung:
+    <a href="https://github.com/ducky94tb/san-deal-ca-phe/issues">gửi tại đây</a>.</p>
+
+  <h2 lang="en">Summary in English</h2>
+  <p lang="en" class="muted">Săn Deal has no accounts and collects no name, contact details or location.
+    Settings, hand-added and saved deals, and the savings you record stay on the device; expiry reminders are
+    scheduled locally and the home-screen widget only downloads the public deal list. The app sends its Firebase Cloud Messaging token and the
+    topics it follows (shops and payment methods) to Google to deliver deal notifications. If "Gửi thống kê ẩn danh"
+    (anonymous statistics) is on, crash reports (Firebase Crashlytics) and usage events (Google Analytics for Firebase)
+    are sent with a random installation ID. No ads, no tracking across apps, no sale of data.</p>
+</main>
+</body>
+</html>
