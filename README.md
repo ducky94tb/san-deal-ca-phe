@@ -10,7 +10,7 @@ cho hoá đơn đạt điều kiện. Deal giảm % tính theo mức giảm tố
 ## Cách hoạt động
 
 ```
-GitHub Actions (30 phút/lần)                         Điện thoại
+GitHub Actions (vài lần/ngày)                        Điện thoại
 ┌───────────────────────────────┐                  ┌──────────────────────┐
 │ scraper (Dart)                │  deals.json      │ app (Flutter)        │
 │  • MoMo  /tin-tuc/khuyen-mai  │ ───────────────▶ │  • danh sách, lọc    │
@@ -91,7 +91,8 @@ cd app && flutter run
 3. **Settings → Pages** → Source: *Deploy from a branch*, branch `gh-pages`, thư mục `/ (root)`.
    Feed nằm ở `https://<user>.github.io/<repo>/deals.json`.
 
-Lưu ý: GitHub tắt lịch chạy của repo không có commit nào trong 60 ngày — vào Actions bật lại khi cần.
+Lưu ý: lịch chạy của GitHub không đảm bảo đúng giờ. `scrape.yml` xin 30 phút/lần, nhưng repo ít hoạt động thực tế
+chỉ được chạy vài giờ một lần. GitHub cũng tắt lịch chạy của repo không có commit nào trong 60 ngày — vào Actions bật lại khi cần.
 
 ### 2. Trỏ app vào feed
 

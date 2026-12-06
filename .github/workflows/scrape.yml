@@ -2,7 +2,9 @@ name: Scrape deals
 
 on:
   schedule:
-    - cron: "*/30 * * * *" # every 30 minutes (GitHub may delay runs a little)
+    # Asks for every 30 minutes, off the busy :00/:30 marks. GitHub treats
+    # schedules as best effort: on a quiet repo runs come every few hours.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
     inputs:
       push_test:
@@ -22,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: dart-lang/setup-dart@v1
 

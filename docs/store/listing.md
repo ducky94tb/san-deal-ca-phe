@@ -50,7 +50,7 @@ TỰ THÊM DEAL
 Thấy deal trong app của quán hay ứng dụng giao đồ ăn? Dán nội dung vào Săn Deal, app tự đọc loại deal, số tiền, mã và hạn dùng.
 
 CẬP NHẬT LIÊN TỤC
-Danh sách được làm mới mỗi 30 phút từ các trang khuyến mãi công khai.
+Danh sách được làm mới nhiều lần mỗi ngày từ các trang khuyến mãi công khai.
 
 KHÔNG TÀI KHOẢN, KHÔNG QUẢNG CÁO
 Không cần đăng ký. Cài đặt, deal đã lưu và số tiền tiết kiệm chỉ nằm trên điện thoại.

@@ -141,7 +141,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         title: 'Deal đồ uống hời,\nkhông cần đi lùng',
         children: [
           point(Icons.travel_explore, 'Gom một chỗ',
-              'Ưu đãi từ ví MoMo, ngân hàng, SkyJoy… cập nhật mỗi 30 phút.'),
+              'Ưu đãi từ ví MoMo, ngân hàng, SkyJoy… cập nhật nhiều lần mỗi ngày.'),
           point(Icons.account_balance_wallet_outlined, 'Chỉ deal bạn dùng được',
               'Chọn ví, thẻ bạn có: app ẩn deal bạn không dùng được.'),
           point(Icons.notifications_active_outlined, 'Báo ngay khi hời',

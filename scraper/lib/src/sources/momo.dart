@@ -6,8 +6,8 @@ import 'source.dart';
 
 /// MoMo's public promo news (www.momo.vn/tin-tuc/khuyen-mai). The category
 /// page lists the newest posts; each post page carries the full terms and
-/// the promo codes with their expiry. Run often enough (every 30 min) and
-/// every new post is caught while it is still on the first page.
+/// the promo codes with their expiry. MoMo posts a promo every day or two
+/// and the first page holds 8, so a few runs a day catch every new post.
 ///
 /// `/tim-kiem` (search) is disallowed by robots.txt, so it is not used.
 class MomoSource extends PromoSource {
