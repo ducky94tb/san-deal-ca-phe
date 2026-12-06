@@ -61,16 +61,9 @@ class DealDetailScreen extends StatelessWidget {
             ),
         ],
       ),
+      // No source banner (deal.imageUrl): they carry brands' logos and artwork,
+      // which the stores treat as using someone else's IP. Text summary only.
       body: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
-        if (deal.imageUrl != null)
-          AspectRatio(
-            aspectRatio: 770 / 370,
-            child: Image.network(
-              deal.imageUrl!,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Container(color: color.withValues(alpha: 0.1)),
-            ),
-          ),
         Padding(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
