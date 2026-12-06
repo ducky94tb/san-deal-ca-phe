@@ -55,6 +55,10 @@ class FakeCommunity implements Community {
   final reports = <(String, ReportKind)>[];
   final submitted = <Deal>[];
   bool fail = false;
+  String? uid;
+
+  @override
+  String? get userId => uid;
 
   @override
   Future<void> report(String dealId, ReportKind kind) async {

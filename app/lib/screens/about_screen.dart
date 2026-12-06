@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -16,6 +17,7 @@ class AboutScreen extends StatelessWidget {
     final state = AppScope.state(context);
     final telemetry = AppScope.telemetryOf(context);
     final s = state.settings;
+    final uid = AppScope.communityOf(context)?.userId;
 
     void open(String url) =>
         launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
@@ -66,11 +68,25 @@ class AboutScreen extends StatelessWidget {
           onTap: () => open(privacyUrl),
         ),
         ListTile(
-          leading: const Icon(Icons.feedback_outlined),
-          title: const Text('Góp ý, báo deal sai'),
-          subtitle: const Text('Chủ thương hiệu muốn gỡ nội dung cũng gửi tại đây'),
-          onTap: () => open(feedbackUrl),
+          leading: const Icon(Icons.help_outline),
+          title: const Text('Hỗ trợ, góp ý, báo deal sai'),
+          subtitle: const Text('Câu hỏi thường gặp, yêu cầu gỡ nội dung hoặc xoá dữ liệu'),
+          onTap: () => open(supportUrl),
         ),
+        if (uid != null)
+          ListTile(
+            leading: const Icon(Icons.badge_outlined),
+            title: const Text('Mã ẩn danh của bạn'),
+            subtitle: Text('$uid\nGhi kèm mã này khi muốn xoá phiếu báo và deal đã gửi. Chạm để sao chép.'),
+            isThreeLine: true,
+            onTap: () async {
+              await Clipboard.setData(ClipboardData(text: uid));
+              if (context.mounted) {
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(const SnackBar(content: Text('Đã sao chép mã ẩn danh')));
+              }
+            },
+          ),
         ListTile(
           leading: const Icon(Icons.description_outlined),
           title: const Text('Giấy phép mã nguồn mở'),

@@ -1,0 +1,19 @@
+name: Báo lỗi / góp ý
+description: App bị lỗi, thoát đột ngột, hoặc bạn muốn có thêm tính năng.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Trang này công khai. Đừng ghi số điện thoại, email hay thông tin cá nhân.
+  - type: textarea
+    id: what
+    attributes:
+      label: Chuyện gì xảy ra, hoặc bạn muốn gì?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Điện thoại và phiên bản app
+      description: Phiên bản app ở Cài đặt → Giới thiệu.
+      placeholder: Samsung A54, Android 14, Săn Deal 1.0.0 (12)

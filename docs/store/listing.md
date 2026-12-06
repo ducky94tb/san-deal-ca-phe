@@ -17,9 +17,9 @@ trong mô tả chỉ nhắc ở dạng liệt kê nguồn, kèm câu "không li�
 | App Store – Promotional text (≤ 170) | `Mua 1 tặng 1, miễn phí đồ uống, giảm từ 20k: Săn Deal báo ngay khi có deal hời bạn dùng được với ví và thẻ của mình.` |
 | Danh mục | Play: *Ăn uống* (Food & Drink). App Store: *Food & Drink*, phụ *Shopping*. |
 | Website / Marketing URL | `https://ducky94tb.github.io/san-deal-ca-phe/` |
-| Support URL | `https://github.com/ducky94tb/san-deal-ca-phe/issues` |
+| Support URL | `https://ducky94tb.github.io/san-deal-ca-phe/support.html` |
 | Privacy policy URL | `https://ducky94tb.github.io/san-deal-ca-phe/privacy.html` |
-| Email liên hệ | Email của bạn (bắt buộc ở Play, hiển thị công khai) |
+| Email liên hệ | Bắt buộc ở Play, hiển thị công khai: nên tạo một hộp thư riêng cho app thay vì dùng email cá nhân |
 | Giá | Miễn phí, không mua trong app, không quảng cáo |
 | Phân phối | Việt Nam (tránh nghĩa vụ "trader" của EU khi phát hành toàn cầu) |
 
@@ -67,19 +67,23 @@ Lưu ý: Săn Deal là ứng dụng độc lập, tổng hợp các ưu đãi đ
 |---|---|---|
 | Icon Play | 512×512 PNG | `app/assets/icon/icon.png` thu nhỏ |
 | Feature graphic (Play, bắt buộc) | 1024×500 | `docs/store/feature-graphic.png` (`scripts/make_icon.py` vẽ) |
-| Ảnh chụp Play | ≥ 2 ảnh, 1080×1920 trở lên | chụp từ emulator Android |
-| Ảnh chụp App Store | iPhone 6.9" 1320×2868 | chụp simulator iPhone Pro Max (`xcrun simctl io booted screenshot`) |
+| Ảnh chụp Play | 1080×1920 | `docs/store/screenshots/play/` (6 ảnh) |
+| Ảnh chụp App Store | iPhone 6.9" 1320×2868 | `docs/store/screenshots/appstore/` (5 ảnh) |
 
-Chụp khi feed đã có nhiều deal thật (sau khi thêm quán/nguồn), không dựng deal giả cho thương hiệu thật.
-Gợi ý 5 ảnh, mỗi ảnh một câu chú thích:
+Ảnh có chú thích được dựng bằng `python3 scripts/make_screenshots.py` từ ảnh chụp thô trong
+`docs/store/screenshots/raw/`: Android emulator 1080×2400 (`a_*.png`, thanh trạng thái demo 9:41) và simulator
+iPhone 16 Pro Max (`i_*.png`, `xcrun simctl status_bar … override --time 9:41`). Ảnh thô Android dài hơn 2:1 nên
+không nộp thẳng lên Play được. Ảnh widget thô đã cắt chỉ còn widget.
+
+Chụp lại khi feed có nhiều deal hơn (lúc chụp 06/12/2026 chỉ có 5 deal). Không dựng deal giả cho thương hiệu thật,
+không để ảnh banner hay logo của nguồn lọt vào ảnh. Thứ tự và chú thích:
 
 1. Danh sách deal — "Deal đồ uống hời, gom một chỗ"
 2. Lọc theo ví/thẻ (Cài đặt) — "Chỉ hiện deal bạn dùng được"
-3. Thông báo deal hời — "Mua 1 tặng 1? Báo ngay"
-4. Chi tiết deal + mã — "Sao chép mã, xem hạn dùng một chạm"
-5. Thêm deal bằng cách dán — "Dán nội dung, app tự đọc"
-6. Tab Tiết kiệm — "Tháng này bạn tiết kiệm bao nhiêu?"
-7. Widget trên màn hình chính — "Deal hời ngay trên màn hình chính"
+3. Chi tiết deal + mã — "Sao chép mã, xem hạn một chạm"
+4. Deal đã lưu — "Lưu deal, nhắc trước khi hết hạn"
+5. Tab Tiết kiệm (chỉ Play) — "Tháng này bạn tiết kiệm bao nhiêu?"
+6. Widget trên màn hình chính — "Deal hời ngay trên màn hình chính"
 
 ## Google Play – Data safety
 
@@ -87,7 +91,8 @@ Gợi ý 5 ảnh, mỗi ảnh một câu chú thích:
 |---|---|
 | Thu thập hoặc chia sẻ dữ liệu người dùng? | **Có** (thu thập), **không chia sẻ** (Firebase là bên xử lý thay bạn) |
 | Mã hoá khi truyền | Có |
-| Cách xoá dữ liệu | Không có tài khoản; gỡ app xoá dữ liệu trên máy |
+| Người dùng yêu cầu xoá dữ liệu được không? | **Có**: dữ liệu trên máy xoá khi gỡ app; phiếu báo và deal đã gửi xoá theo yêu cầu, link `https://ducky94tb.github.io/san-deal-ca-phe/support.html#xoa-du-lieu` |
+| Tạo tài khoản trong app? | **Không** (đăng nhập ẩn danh của Firebase không phải tài khoản người dùng tạo), nên không cần URL xoá tài khoản |
 | **Device or other IDs** | Thu thập · Không bắt buộc · Mục đích: *App functionality* (thông báo), *Analytics* |
 | **App activity → App interactions** | Thu thập · Không bắt buộc · *Analytics*, *App functionality* (phiếu "còn dùng/hết mã") |
 | **App activity → Other user-generated content** | Thu thập · Không bắt buộc · *App functionality* (deal người dùng gửi) |
@@ -96,7 +101,17 @@ Gợi ý 5 ảnh, mỗi ảnh một câu chú thích:
 | Vị trí, thông tin cá nhân, tài chính, danh bạ, ảnh… | Không |
 
 Mục *Advertising ID*: **Không** (manifest đã gỡ quyền `AD_ID`). *Ads*: không có quảng cáo.
-*Target audience*: 18+ (hoặc 13+), không nhắm trẻ em. *Content rating* (IARC): trả lời "không" mọi mục → Mọi lứa tuổi.
+*Target audience*: 18+ (hoặc 13+), không nhắm trẻ em.
+
+*Content rating* (IARC), danh mục *Utility, Productivity, Communication, or Other*: trả lời "không" cho bạo lực,
+tình dục, ngôn từ, chất cấm, cờ bạc. Câu *"Người dùng có thể tương tác hoặc chia sẻ nội dung với nhau?"*: **Có**
+(deal người dùng gửi được đăng cho mọi người sau khi duyệt). *Chia sẻ vị trí*: Không. *Mua hàng số*: Không.
+
+## Phiên bản đầu – "Có gì mới" (Play ≤ 500, App Store What's New)
+
+```
+Phiên bản đầu tiên của Săn Deal: deal cà phê, trà sữa từ ví và thẻ của bạn, báo ngay khi có deal hời, lưu deal và nhắc trước hạn, đếm tiền tiết kiệm, widget màn hình chính, báo hết mã và gửi deal cho mọi người.
+```
 
 ## App Store – App Privacy
 
@@ -109,6 +124,11 @@ Mục *Advertising ID*: **Không** (manifest đã gỡ quyền `AD_ID`). *Ads*: 
 - **Diagnostics → Crash Data, Performance Data**: App Functionality
 
 Export compliance: Info.plist đã khai `ITSAppUsesNonExemptEncryption = NO` (chỉ dùng HTTPS).
+
+*Age rating* (App Store Connect → App Information): trả lời "None" cho bạo lực, tình dục, ngôn từ, chất cấm, cờ bạc,
+nội dung y tế; *Unrestricted Web Access*: No (link chỉ mở trang gốc trong trình duyệt ngoài);
+*User-Generated Content*: **Yes** (deal người dùng gửi, được duyệt trước khi đăng); *Messaging and Chat*: No;
+*Advertising*: No.
 
 ## Ghi chú cho người duyệt App Store (App Review Information → Notes)
 
@@ -126,6 +146,8 @@ How to review:
 6. In a deal, "Còn dùng được" / "Hết mã rồi" sends an anonymous report; deals many users report as gone move to the
    bottom. A deal the user added themselves can be sent with "Gửi cho mọi người": submissions are reviewed by the
    developer before they appear for anyone else (no user content is published without review).
+   Published deals carry no author name or profile, and users cannot message each other. Anyone can report a wrong
+   or objectionable deal through the support URL; reported deals are removed within 24 hours.
 
 Each deal shows only a short summary and links to the original public page for the full terms.
 The app states in onboarding and in Settings → Giới thiệu that it is not affiliated with the brands mentioned.

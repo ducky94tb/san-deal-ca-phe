@@ -23,6 +23,10 @@ abstract class Community {
 
   /// Sends one of the user's own deals for review.
   Future<void> submit(Deal deal);
+
+  /// The anonymous ID the user's reports and deals are stored under, or
+  /// null before they have sent anything. Quoted in a deletion request.
+  String? get userId;
 }
 
 /// One report per user and deal: the document id, Firestore-safe.
@@ -69,16 +73,25 @@ class RestCommunity implements Community {
   RestCommunity(this._client,
       {required String projectId,
       required this.signIn,
+      String? Function()? currentUid,
       String host = 'https://firestore.googleapis.com'})
-      : _base = '$host/v1/projects/$projectId/databases/(default)/documents';
+      : _currentUid = currentUid ?? (() => null),
+        _base = '$host/v1/projects/$projectId/databases/(default)/documents';
 
   /// Firebase anonymous sign-in plus an App Check token when there is one.
   factory RestCommunity.firebase(String projectId) =>
-      RestCommunity(http.Client(), projectId: projectId, signIn: _firebaseUser);
+      RestCommunity(http.Client(),
+          projectId: projectId,
+          signIn: _firebaseUser,
+          currentUid: () => FirebaseAuth.instance.currentUser?.uid);
 
   final http.Client _client;
   final String _base;
   final Future<CommunityUser> Function() signIn;
+  final String? Function() _currentUid;
+
+  @override
+  String? get userId => _currentUid();
 
   static Future<CommunityUser> _firebaseUser() async {
     final auth = FirebaseAuth.instance;

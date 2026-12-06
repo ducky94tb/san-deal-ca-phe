@@ -20,4 +20,4 @@ const siteUrl = String.fromEnvironment(
 const privacyUrl = '$siteUrl/privacy.html';
 
 /// Where users report bugs and send feedback.
-const feedbackUrl = 'https://github.com/ducky94tb/san-deal-ca-phe/issues';
+const supportUrl = '$siteUrl/support.html';

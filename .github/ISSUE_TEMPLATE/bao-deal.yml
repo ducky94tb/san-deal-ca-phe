@@ -1,0 +1,25 @@
+name: Báo deal sai hoặc không phù hợp
+description: Deal ghi sai, đã hết, hoặc nội dung không phù hợp.
+body:
+  - type: input
+    id: deal
+    attributes:
+      label: Deal nào?
+      description: Tên quán và tiêu đề deal như trong app.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Vấn đề
+      options:
+        - Thông tin sai (mức giảm, mã, hạn dùng, ví/thẻ)
+        - Deal đã hết hoặc không còn
+        - Nội dung không phù hợp, lừa đảo hoặc quảng cáo
+        - Khác
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Chi tiết

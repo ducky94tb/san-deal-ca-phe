@@ -1,0 +1,19 @@
+name: Yêu cầu gỡ nội dung
+description: Dành cho chủ thương hiệu, ví điện tử, ngân hàng muốn gỡ nội dung khỏi Săn Deal.
+body:
+  - type: markdown
+    attributes:
+      value: Yêu cầu gỡ nội dung được xử lý trong 24 giờ. Trang này công khai.
+  - type: input
+    id: org
+    attributes:
+      label: Tổ chức của bạn
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Nội dung cần gỡ
+      description: Deal, tên hoặc nguồn cần gỡ, và lý do.
+    validations:
+      required: true

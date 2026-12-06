@@ -1,0 +1,14 @@
+name: Yêu cầu xoá dữ liệu
+description: Xoá phiếu "còn dùng được / hết mã" và deal bạn đã gửi.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mở app, vào Cài đặt → Giới thiệu, quyền riêng tư, góp ý, chạm "Mã ẩn danh của bạn" để sao chép rồi dán vào dưới đây.
+        Mã này không gắn với tên, email hay số điện thoại của bạn. Chúng tôi xoá trong vòng 7 ngày và trả lời khi xong.
+  - type: input
+    id: uid
+    attributes:
+      label: Mã ẩn danh
+    validations:
+      required: true
