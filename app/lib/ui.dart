@@ -1,6 +1,7 @@
 import 'package:deal_core/deal_core.dart';
 import 'package:flutter/material.dart';
 
+import 'community.dart';
 import 'push.dart';
 import 'reminders.dart';
 import 'state.dart';
@@ -14,6 +15,7 @@ class AppScope extends InheritedNotifier<AppState> {
     required this.push,
     this.telemetry = const Telemetry.off(),
     this.reminders,
+    this.community,
     required super.child,
   }) : super(notifier: state);
 
@@ -23,6 +25,9 @@ class AppScope extends InheritedNotifier<AppState> {
   /// Null in tests that don't need reminders.
   final Reminders? reminders;
 
+  /// Null when Firebase is off (and in most tests): no reports, no sending.
+  final Community? community;
+
   static AppScope _of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!;
   static AppState state(BuildContext context) => _of(context).notifier!;
@@ -31,6 +36,8 @@ class AppScope extends InheritedNotifier<AppState> {
       context.getInheritedWidgetOfExactType<AppScope>()!.telemetry;
   static Reminders? remindersOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<AppScope>()!.reminders;
+  static Community? communityOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppScope>()!.community;
 }
 
 Color brandColor(String brandId) {

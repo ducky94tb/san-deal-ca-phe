@@ -96,7 +96,7 @@ class SettingsScreen extends StatelessWidget {
         ListTile(
           title: Text('Tự động: ${[
             for (final src in DealSource.values)
-              if (src != DealSource.manual) src.label,
+              if (src != DealSource.manual && src != DealSource.community) src.label,
           ].join(', ')}'),
           subtitle: Text(dealsUrl.isEmpty ? 'Đang dùng dữ liệu mẫu' : dealsUrl),
         ),

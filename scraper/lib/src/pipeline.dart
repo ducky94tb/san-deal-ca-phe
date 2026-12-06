@@ -54,6 +54,17 @@ Future<RunResult> runSources({
   );
 }
 
+/// Whether a deal still belongs in the feed: ended less than [keepExpiredFor]
+/// ago, or undated and seen within [dropUndatedAfter].
+bool keepInFeed(Deal d, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  if (d.validTo != null) {
+    return !d.validTo!.isBefore(today.subtract(keepExpiredFor));
+  }
+  final seen = d.publishedAt ?? d.firstSeenAt ?? now;
+  return now.difference(seen) <= dropUndatedAfter;
+}
+
 /// Previous deals plus fresh ones (fresh wins, first-seen time is kept),
 /// minus deals long expired. Returns the feed and the deals that are new.
 (DealFeed, List<Deal>) mergeFeed(DealFeed? previous, List<Deal> fresh, DateTime now) {
@@ -65,16 +76,7 @@ Future<RunResult> runSources({
     if (old == null) added.add(seen);
     byId[d.id] = seen;
   }
-  final today = DateTime(now.year, now.month, now.day);
-  bool keep(Deal d) {
-    if (d.validTo != null) {
-      return !d.validTo!.isBefore(today.subtract(keepExpiredFor));
-    }
-    final seen = d.publishedAt ?? d.firstSeenAt ?? now;
-    return now.difference(seen) <= dropUndatedAfter;
-  }
-
-  final deals = byId.values.where(keep).toList()..sort(compareDeals);
+  final deals = byId.values.where((d) => keepInFeed(d, now)).toList()..sort(compareDeals);
   final keptIds = deals.map((d) => d.id).toSet();
   return (
     DealFeed(generatedAt: now, deals: deals),

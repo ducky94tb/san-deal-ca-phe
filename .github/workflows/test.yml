@@ -29,3 +29,7 @@ jobs:
           channel: stable
       - working-directory: app
         run: flutter pub get && flutter analyze && flutter test
+      - name: Firestore rules (emulator)
+        run: >-
+          npx -y firebase-tools@13 emulators:exec --only firestore --project demo-sandeal
+          "cd app && flutter test test/firestore_rules_test.dart"

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:deal_core/deal_core.dart';
+import 'package:san_deal/community.dart';
 import 'package:san_deal/push.dart';
 import 'package:san_deal/reminders.dart';
 
@@ -47,4 +49,22 @@ class FakeReminders implements Reminders {
     required String dealId,
   }) async =>
       scheduled.add((id: id, at: at, title: title, body: body, dealId: dealId));
+}
+
+class FakeCommunity implements Community {
+  final reports = <(String, ReportKind)>[];
+  final submitted = <Deal>[];
+  bool fail = false;
+
+  @override
+  Future<void> report(String dealId, ReportKind kind) async {
+    if (fail) throw CommunityError('offline');
+    reports.add((dealId, kind));
+  }
+
+  @override
+  Future<void> submit(Deal deal) async {
+    if (fail) throw CommunityError('offline');
+    submitted.add(deal);
+  }
 }

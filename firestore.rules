@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// The app only writes here, signed in anonymously (lib/community.dart). The
+// scraper reads with a service account, which these rules do not limit, and
+// puts approved deals and report counts into deals.json.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // One "còn dùng được / hết mã" vote per user and deal: reports/<uid>_<key>.
+    match /reports/{id} {
+      allow create, update: if request.auth != null
+        && id.matches(request.auth.uid + '_[A-Za-z0-9_-]{1,400}')
+        && request.resource.data.keys().hasOnly(['uid', 'dealId', 'kind'])
+        && request.resource.data.keys().hasAll(['uid', 'dealId', 'kind'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.dealId is string
+        && request.resource.data.dealId.size() > 0
+        && request.resource.data.dealId.size() <= 300
+        && request.resource.data.kind in ['ok', 'gone'];
+      allow read, delete: if false;
+    }
+
+    // A user's own deal sent for review. Approve it in the Firebase console
+    // by setting status to "approved" (or "rejected").
+    match /submissions/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'status', 'deal'])
+        && request.resource.data.keys().hasAll(['uid', 'status', 'deal'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && validDeal(request.resource.data.deal);
+      allow read, update, delete: if false;
+    }
+
+    function validDeal(d) {
+      return d is map
+        && d.keys().hasOnly(['brand', 'title', 'type', 'amountOff', 'percentOff',
+            'maxDiscount', 'minOrder', 'codes', 'payments', 'validTo', 'url', 'note'])
+        && d.keys().hasAll(['brand', 'title', 'type'])
+        && d.brand is string && d.brand.size() <= 40
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 300
+        && d.type is string && d.type.size() <= 20
+        && (!('codes' in d) || (d.codes is list && d.codes.size() <= 10))
+        && (!('payments' in d) || (d.payments is list && d.payments.size() <= 20))
+        && (!('validTo' in d) || (d.validTo is string && d.validTo.size() <= 30))
+        && (!('url' in d) || (d.url is string && d.url.size() <= 1000))
+        && (!('note' in d) || (d.note is string && d.note.size() <= 5000));
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

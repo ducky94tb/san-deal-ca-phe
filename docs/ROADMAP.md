@@ -96,8 +96,8 @@ Người dùng ở lại khi **lần nào mở cũng có deal mới cho mình**.
 1. ✅ **Lưu deal + nhắc trước hạn** (thông báo cục bộ 9 giờ sáng ngày trước HSD). Không cần server.
 2. ✅ **Widget màn hình chính** (Android + iOS): deal tốt nhất hôm nay. Nhắc người dùng mỗi lần mở điện thoại.
 3. ✅ **"Tôi đã dùng" + bộ đếm tiết kiệm**: "Tháng này bạn tiết kiệm 185.000đ". Ảnh tổng kết tháng để chia sẻ.
-4. **Báo "còn dùng được / hết mã"** ngay trên deal → deal tự xuống hạng khi nhiều người báo hết.
-5. **Người dùng gửi deal cho mọi người**: mở rộng tính năng "Thêm deal" hiện có thành gửi lên chung, qua hàng duyệt.
+4. ✅ **Báo "còn dùng được / hết mã"** ngay trên deal → deal tự xuống hạng khi nhiều người báo hết.
+5. ✅ **Người dùng gửi deal cho mọi người**: mở rộng tính năng "Thêm deal" hiện có thành gửi lên chung, qua hàng duyệt.
    Đây là thứ tạo hiệu ứng mạng: càng đông người, càng nhiều deal app không tự cào được (app Highlands, ShopeeFood, GrabFood).
    Cần backend nhỏ: Firestore + đăng nhập ẩn danh + App Check, gói miễn phí đủ cho vài nghìn người.
    Nếu sau này có đăng nhập Google/Facebook thì iOS bắt buộc có **Sign in with Apple**, và phải có nút xoá tài khoản.

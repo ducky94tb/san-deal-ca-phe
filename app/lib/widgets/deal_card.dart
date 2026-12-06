@@ -53,7 +53,11 @@ class DealCard extends StatelessWidget {
                           Icon(Icons.bookmark, size: 16, color: color),
                           const SizedBox(width: 4),
                         ],
-                        if (hot && !ended)
+                        if (reportedGone(deal) && !ended) ...[
+                          const Pill('Báo hết mã', icon: Icons.report_outlined),
+                          const SizedBox(width: 4),
+                        ],
+                        if (hot && !ended && !reportedGone(deal))
                           const Pill('Hời',
                               color: Color(0xFFE8590C),
                               icon: Icons.local_fire_department,

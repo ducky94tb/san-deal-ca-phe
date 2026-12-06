@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'community.dart';
 import 'config.dart';
 
 /// User choices, persisted on the phone.
@@ -185,6 +186,8 @@ class AppState extends ChangeNotifier {
   static const _kManual = 'manual.v1';
   static const _kSaved = 'saved.v1';
   static const _kUsed = 'used.v1';
+  static const _kReports = 'reports.v1';
+  static const _kSubmitted = 'submitted.v1';
 
   final SharedPreferences _prefs;
   final http.Client _client;
@@ -199,6 +202,12 @@ class AppState extends ChangeNotifier {
 
   /// Oldest first.
   List<UsedDeal> used = [];
+
+  /// What this user last reported about each deal.
+  Map<String, ReportKind> myReports = {};
+
+  /// Ids of the user's own deals sent to everyone.
+  Set<String> submitted = {};
   bool loading = false;
   String? error;
 
@@ -231,6 +240,14 @@ class AppState extends ChangeNotifier {
           UsedDeal.fromJson((e as Map).cast<String, Object?>()),
       ];
     }
+    final r = _prefs.getString(_kReports);
+    if (r != null) {
+      myReports = {
+        for (final MapEntry(:key, :value) in (jsonDecode(r) as Map).entries)
+          key as String: ?ReportKind.values.asNameMap()[value],
+      };
+    }
+    submitted = {...?_prefs.getStringList(_kSubmitted)};
     notifyListeners();
   }
 
@@ -349,6 +366,23 @@ class AppState extends ChangeNotifier {
   Future<void> _saveUsed() async {
     notifyListeners();
     await _prefs.setString(_kUsed, jsonEncode([for (final u in used) u.toJson()]));
+  }
+
+  /// Remembers (or with null forgets) the user's report on a deal.
+  Future<void> setMyReport(String dealId, ReportKind? kind) async {
+    myReports = {...myReports}..remove(dealId);
+    if (kind != null) myReports[dealId] = kind;
+    notifyListeners();
+    await _prefs.setString(
+        _kReports, jsonEncode({for (final e in myReports.entries) e.key: e.value.name}));
+  }
+
+  bool isSubmitted(String dealId) => submitted.contains(dealId);
+
+  Future<void> markSubmitted(String dealId) async {
+    submitted = {...submitted, dealId};
+    notifyListeners();
+    await _prefs.setStringList(_kSubmitted, submitted.toList());
   }
 
   List<Deal> get allDeals => [...?feed?.deals, ...manual];

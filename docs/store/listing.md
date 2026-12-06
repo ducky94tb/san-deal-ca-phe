@@ -46,6 +46,9 @@ Bấm "Tôi đã dùng" sau mỗi lần dùng deal, xem tháng này bạn tiết
 WIDGET MÀN HÌNH CHÍNH
 Thêm widget "Deal hôm nay" để thấy deal tốt nhất bạn dùng được ngay khi mở điện thoại.
 
+BÁO HẾT MÃ, CHIA SẺ DEAL
+Bấm "Hết mã rồi" khi mã không còn dùng được, deal sẽ xuống cuối cho người khác đỡ mất công. Thấy deal hay ở nơi khác? Gửi cho mọi người, deal được kiểm tra trước khi đăng.
+
 TỰ THÊM DEAL
 Thấy deal trong app của quán hay ứng dụng giao đồ ăn? Dán nội dung vào Săn Deal, app tự đọc loại deal, số tiền, mã và hạn dùng.
 
@@ -86,7 +89,9 @@ Gợi ý 5 ảnh, mỗi ảnh một câu chú thích:
 | Mã hoá khi truyền | Có |
 | Cách xoá dữ liệu | Không có tài khoản; gỡ app xoá dữ liệu trên máy |
 | **Device or other IDs** | Thu thập · Không bắt buộc · Mục đích: *App functionality* (thông báo), *Analytics* |
-| **App activity → App interactions** | Thu thập · Không bắt buộc · *Analytics* |
+| **App activity → App interactions** | Thu thập · Không bắt buộc · *Analytics*, *App functionality* (phiếu "còn dùng/hết mã") |
+| **App activity → Other user-generated content** | Thu thập · Không bắt buộc · *App functionality* (deal người dùng gửi) |
+| **Personal info → User IDs** | Thu thập · Không bắt buộc · *App functionality* (mã người dùng ẩn danh của Firebase) |
 | **App info and performance → Crash logs, Diagnostics** | Thu thập · Không bắt buộc · *App functionality*, *Analytics* |
 | Vị trí, thông tin cá nhân, tài chính, danh bạ, ảnh… | Không |
 
@@ -97,7 +102,9 @@ Mục *Advertising ID*: **Không** (manifest đã gỡ quyền `AD_ID`). *Ads*: 
 
 *Data used to track you*: **None**. *Data linked to you*: **None**. *Data not linked to you*:
 
+- **Identifiers → User ID**: App Functionality (mã ẩn danh của Firebase Authentication)
 - **Identifiers → Device ID**: App Functionality, Analytics
+- **User Content → Other User Content**: App Functionality (deal người dùng gửi)
 - **Usage Data → Product Interaction**: Analytics
 - **Diagnostics → Crash Data, Performance Data**: App Functionality
 
@@ -116,6 +123,9 @@ How to review:
 4. In a deal, the bookmark icon saves it (tab "Đã lưu") and schedules a local reminder the day before it ends;
    "Tôi đã dùng" records an estimated saving, totalled per month in tab "Tiết kiệm" with a shareable image.
 5. Home-screen widget "Deal hôm nay" (small and medium) shows the best current deal; tapping it opens that deal.
+6. In a deal, "Còn dùng được" / "Hết mã rồi" sends an anonymous report; deals many users report as gone move to the
+   bottom. A deal the user added themselves can be sent with "Gửi cho mọi người": submissions are reviewed by the
+   developer before they appear for anyone else (no user content is published without review).
 
 Each deal shows only a short summary and links to the original public page for the full terms.
 The app states in onboarding and in Settings → Giới thiệu that it is not affiliated with the brands mentioned.

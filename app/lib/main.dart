@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'community.dart';
 import 'firebase_options.dart';
 import 'home_widget_bridge.dart';
 import 'push.dart';
@@ -25,10 +28,25 @@ Future<void> main() async {
 
   var telemetry = const Telemetry.off();
   var firebase = false;
+  Community? community;
   try {
     await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform);
     firebase = true;
+    community =
+        RestCommunity.firebase(DefaultFirebaseOptions.currentPlatform.projectId);
+    // Proves writes come from this app. Enforce it in the Firebase console
+    // only once store builds are out (sideloaded APKs fail Play Integrity).
+    unawaited(FirebaseAppCheck.instance
+        .activate(
+          providerAndroid: kDebugMode
+              ? const AndroidDebugProvider()
+              : const AndroidPlayIntegrityProvider(),
+          providerApple: kDebugMode
+              ? const AppleDebugProvider()
+              : const AppleAppAttestWithDeviceCheckFallbackProvider(),
+        )
+        .catchError((Object e) => debugPrint('App Check: $e')));
     telemetry = await Telemetry.start(
         enabled: state.settings.onboarded && state.settings.shareStats);
   } catch (e) {
@@ -41,6 +59,7 @@ Future<void> main() async {
     telemetry: telemetry,
     reminders: LocalReminders(),
     widgets: HomeWidgetStore.start,
+    community: community,
   ));
   unawaited(state.refresh());
   if (!firebase) return;
@@ -58,12 +77,14 @@ class SanDealApp extends StatefulWidget {
     this.telemetry = const Telemetry.off(),
     this.reminders,
     this.widgets,
+    this.community,
   });
 
   final AppState state;
   final PushService push;
   final Telemetry telemetry;
   final Reminders? reminders;
+  final Community? community;
 
   /// Null in tests: no home-screen widgets.
   final Future<WidgetStore> Function()? widgets;
@@ -204,6 +225,7 @@ class _SanDealAppState extends State<SanDealApp> with WidgetsBindingObserver {
       push: widget.push,
       telemetry: widget.telemetry,
       reminders: widget.reminders,
+      community: widget.community,
       child: MaterialApp(
         title: 'Săn Deal Cà Phê',
         navigatorKey: _nav,

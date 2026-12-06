@@ -55,6 +55,9 @@ class Telemetry {
   void sourceOpened(Deal d) => _log('source_open', _deal(d));
   void dealSaved(Deal d) => _log('deal_save', _deal(d));
   void dealUsed(Deal d) => _log('deal_used', _deal(d));
+  void dealReported(Deal d, String kind) =>
+      _log('deal_report', {..._deal(d), 'kind': kind});
+  void dealSubmitted(Deal d) => _log('deal_submit', {'brand': d.brandId});
   void manualDealAdded(Deal d) => _log('manual_deal_add', {'brand': d.brandId});
   void onboardingDone({
     required int brands,

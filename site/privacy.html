@@ -52,6 +52,15 @@
       <td>Biết tính năng nào hữu ích để cải thiện app. Chỉ khi bật "Gửi thống kê ẩn danh".</td>
     </tr>
     <tr>
+      <td>Khi bạn bấm "Còn dùng được"/"Hết mã rồi" hoặc "Gửi cho mọi người": một mã người dùng ẩn danh do
+        Firebase tạo (không gắn với tên, email hay số điện thoại), deal bạn báo và lựa chọn của bạn, hoặc nội dung
+        deal bạn gửi (quán, nội dung, mức ưu đãi, mã, hạn dùng, ví/thẻ, link, ghi chú)</td>
+      <td>Google Firebase (Authentication, Cloud Firestore, App Check)</td>
+      <td>Đếm số người báo deal còn dùng được hay hết mã để xếp deal; duyệt deal người dùng gửi rồi đăng lên cho mọi
+        người. Phiếu báo chỉ được tính trong 14 ngày. Deal gửi đi được người duyệt đọc trước khi đăng. Muốn xoá dữ liệu
+        đã gửi, liên hệ qua địa chỉ bên dưới.</td>
+    </tr>
+    <tr>
       <td>Yêu cầu tải danh sách deal (địa chỉ IP, như mọi trang web)</td>
       <td>GitHub Pages</td>
       <td>Tải danh sách deal mới nhất.</td>
@@ -77,7 +86,10 @@
   <h2 lang="en">Summary in English</h2>
   <p lang="en" class="muted">Săn Deal has no accounts and collects no name, contact details or location.
     Settings, hand-added and saved deals, and the savings you record stay on the device; expiry reminders are
-    scheduled locally and the home-screen widget only downloads the public deal list. The app sends its Firebase Cloud Messaging token and the
+    scheduled locally and the home-screen widget only downloads the public deal list. When you report a code as
+    working or gone, or send one of your deals to everyone, the app signs in anonymously with Firebase and stores that
+    report or deal in Cloud Firestore with the anonymous user ID; reports count for 14 days and sent deals are
+    reviewed before they are published. The app sends its Firebase Cloud Messaging token and the
     topics it follows (shops and payment methods) to Google to deliver deal notifications. If "Gửi thống kê ẩn danh"
     (anonymous statistics) is on, crash reports (Firebase Crashlytics) and usage events (Google Analytics for Firebase)
     are sent with a random installation ID. No ads, no tracking across apps, no sale of data.</p>

@@ -7,6 +7,13 @@ const defaultHotThreshold = 20000;
 /// Deals with no end date are treated as stale after this long.
 const staleAfter = Duration(days: 60);
 
+/// "Code is gone" reports a deal needs before it drops to the bottom.
+const goneReportsNeeded = 3;
+
+/// Enough users say the code no longer works, and more say so than not.
+bool reportedGone(Deal d) =>
+    d.reportsGone >= goneReportsNeeded && d.reportsGone > d.reportsOk;
+
 /// A deal is "hời" when it is a free drink, buy-one-get-one, or saves at
 /// least [threshold] VND (for percent deals: their cap; uncapped >= 50%).
 bool isHot(Deal d, {int threshold = defaultHotThreshold}) => switch (d.type) {
@@ -48,8 +55,11 @@ DealStatus statusOf(Deal d, DateTime now) {
 bool usableWith(Deal d, Set<PaymentMethod> mine) =>
     d.payments.isEmpty || d.payments.any(mine.contains);
 
-/// Sort: hot first, then soonest-ending, then newest.
+/// Sort: reported-gone deals last; otherwise hot first, then soonest-ending,
+/// then newest.
 int compareDeals(Deal a, Deal b, {int threshold = defaultHotThreshold}) {
+  final ga = reportedGone(a), gb = reportedGone(b);
+  if (ga != gb) return ga ? 1 : -1;
   final ha = isHot(a, threshold: threshold), hb = isHot(b, threshold: threshold);
   if (ha != hb) return ha ? -1 : 1;
   final ea = a.validTo, eb = b.validTo;

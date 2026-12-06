@@ -30,6 +30,9 @@ enum DealSource {
   techcombank('Techcombank'),
   acb('ACB'),
   vnpay('VNPAY'),
+
+  /// Sent in by users through the app and approved by hand.
+  community('Cộng đồng'),
   manual('Tự thêm');
 
   const DealSource(this.label);
@@ -61,6 +64,8 @@ class Deal {
     this.publishedAt,
     this.firstSeenAt,
     this.note,
+    this.reportsOk = 0,
+    this.reportsGone = 0,
   });
 
   /// Stable id: `<source>:<source-specific id>`.
@@ -96,6 +101,10 @@ class Deal {
   /// Free-text note for manually added deals.
   final String? note;
 
+  /// Recent "still works" / "code is gone" reports from users.
+  final int reportsOk;
+  final int reportsGone;
+
   Brand? get brand => Brands.byId(brandId);
 
   /// Best-case VND saved, when it can be stated in money.
@@ -105,7 +114,7 @@ class Deal {
         _ => null,
       };
 
-  Deal copyWith({DateTime? firstSeenAt}) => Deal(
+  Deal copyWith({DateTime? firstSeenAt, int? reportsOk, int? reportsGone}) => Deal(
         id: id,
         brandId: brandId,
         source: source,
@@ -125,6 +134,8 @@ class Deal {
         publishedAt: publishedAt,
         firstSeenAt: firstSeenAt ?? this.firstSeenAt,
         note: note,
+        reportsOk: reportsOk ?? this.reportsOk,
+        reportsGone: reportsGone ?? this.reportsGone,
       );
 
   Map<String, Object?> toJson() => {
@@ -150,6 +161,8 @@ class Deal {
         if (publishedAt != null) 'publishedAt': publishedAt!.toIso8601String(),
         if (firstSeenAt != null) 'firstSeenAt': firstSeenAt!.toIso8601String(),
         if (note != null && note!.isNotEmpty) 'note': note,
+        if (reportsOk > 0) 'reportsOk': reportsOk,
+        if (reportsGone > 0) 'reportsGone': reportsGone,
       };
 
   factory Deal.fromJson(Map<String, Object?> j) => Deal(
@@ -175,6 +188,8 @@ class Deal {
         publishedAt: _parse(j['publishedAt']),
         firstSeenAt: _parse(j['firstSeenAt']),
         note: j['note'] as String?,
+        reportsOk: (j['reportsOk'] as num?)?.toInt() ?? 0,
+        reportsGone: (j['reportsGone'] as num?)?.toInt() ?? 0,
       );
 
   static String _date(DateTime d) =>

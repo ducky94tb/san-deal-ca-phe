@@ -13,3 +13,6 @@ android/key.properties
 **/GoogleService-Info.plist
 **/google-services.json
 *service-account*.json
+
+# Firebase emulator logs
+*-debug.log

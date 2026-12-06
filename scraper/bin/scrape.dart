@@ -21,6 +21,10 @@ Collects promos and writes the deals feed.
                         (service-account JSON). Skipped on the very first run.
   --push-test           also push the top hot deal in the feed, marked "[Thử]",
                         to check phones receive notifications (needs the same env)
+
+  With FCM_SERVICE_ACCOUNT set, it also reads Firestore: deals users sent in
+  that you approved (submissions, status "approved") join the feed, and users'
+  "còn dùng được / hết mã" reports are counted onto each deal.
 ''';
 
 Future<void> main(List<String> args) async {
@@ -85,13 +89,15 @@ Future<void> main(List<String> args) async {
   final result =
       await runSources(sources: sources, ctx: ctx, previous: previous, force: refresh);
   fetcher.close();
+  final (feed, community) = await _community(result.feed, ctx.now);
+  final newDeals = [...result.newDeals, ...community];
 
   final file = File(out)..parent.createSync(recursive: true);
-  file.writeAsStringSync(const JsonEncoder.withIndent(' ').convert(result.feed.toJson()));
-  final hot = result.newDeals.where(isHot).toList();
-  stdout.writeln('Wrote ${result.feed.deals.length} deal(s) to $out; '
-      '${result.newDeals.length} new, ${hot.length} hot.');
-  for (final d in result.newDeals) {
+  file.writeAsStringSync(const JsonEncoder.withIndent(' ').convert(feed.toJson()));
+  final hot = newDeals.where(isHot).toList();
+  stdout.writeln('Wrote ${feed.deals.length} deal(s) to $out; '
+      '${newDeals.length} new, ${hot.length} hot.');
+  for (final d in newDeals) {
     stdout.writeln('  ${isHot(d) ? '🔥' : '  '} [${d.brandId}] ${dealHeadline(d)} — ${d.title}');
   }
 
@@ -99,7 +105,7 @@ Future<void> main(List<String> args) async {
     await _notify(hot, firstRun: previous == null);
   }
   if (pushTest) {
-    final top = result.feed.deals.where(isHot).take(1).toList();
+    final top = feed.deals.where(isHot).take(1).toList();
     if (top.isEmpty) {
       stdout.writeln('Push test: no hot deal in the feed to send.');
     } else {
@@ -107,6 +113,42 @@ Future<void> main(List<String> args) async {
     }
   }
   if (result.errors.length == sources.length) exit(1);
+}
+
+/// Approved user deals and report counts from Firestore. Whatever cannot be
+/// read is left as the feed has it.
+Future<(DealFeed, List<Deal>)> _community(DealFeed feed, DateTime now) async {
+  final json = Platform.environment['FCM_SERVICE_ACCOUNT'];
+  if (json == null || json.trim().isEmpty) {
+    stdout.writeln('FCM_SERVICE_ACCOUNT not set: no community deals or reports.');
+    return (feed, const <Deal>[]);
+  }
+  FirestoreReader? db;
+  List<Deal>? approved;
+  Map<String, ReportCount>? reports;
+  try {
+    db = await FirestoreReader.fromServiceAccountJson(json);
+    try {
+      approved = [
+        for (final doc in await db.query('submissions', whereEquals: ('status', 'approved')))
+          if (communityDeal(doc) case final d?) d,
+      ];
+      stdout.writeln('community: ${approved.length} approved deal(s)');
+    } catch (e) {
+      stderr.writeln('community: could not read submissions: $e');
+    }
+    try {
+      reports = countReports(await db.query('reports'), now: now.toUtc());
+      stdout.writeln('community: reports on ${reports.length} deal(s)');
+    } catch (e) {
+      stderr.writeln('community: could not read reports: $e');
+    }
+  } catch (e) {
+    stderr.writeln('community: Firestore sign-in failed: $e');
+  } finally {
+    db?.close();
+  }
+  return applyCommunity(feed, approved: approved, reports: reports, now: now);
 }
 
 Future<void> _notify(List<Deal> hot,

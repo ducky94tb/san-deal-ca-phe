@@ -28,8 +28,12 @@ struct WidgetDeal {
 
 /// Mirrors pickWidgetDeal in packages/deal_core/lib/src/widget_pick.dart
 /// (and DealPicker.kt): the first deal in feed order that the user follows,
-/// can pay for and that runs today. Keep them in step.
+/// can pay for, that runs today and that users have not reported gone.
+/// Keep them in step.
 enum DealPicker {
+    /// goneReportsNeeded in rules.dart.
+    static let goneReportsNeeded = 3
+
     /// staleAfter in rules.dart.
     static let staleAfter: TimeInterval = 60 * 24 * 3600
 
@@ -55,6 +59,8 @@ enum DealPicker {
                 continue
             }
             if let start = (d["validFrom"] as? String)?.prefix(10), start > today { continue }
+            let gone = d["reportsGone"] as? Int ?? 0
+            if gone >= goneReportsNeeded && gone > (d["reportsOk"] as? Int ?? 0) { continue }
             return d
         }
         return nil

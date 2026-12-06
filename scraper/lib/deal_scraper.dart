@@ -1,6 +1,8 @@
 library;
 
+export 'src/community.dart';
 export 'src/fetcher.dart';
+export 'src/firestore.dart';
 export 'src/notifier.dart';
 export 'src/pipeline.dart';
 export 'src/sources/acb.dart';

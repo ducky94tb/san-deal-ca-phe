@@ -4,7 +4,7 @@ import 'rules.dart';
 
 /// The deal a home-screen widget shows: the first one, in feed order (the
 /// scraper sorts the feed with [compareDeals]), that the user follows, can
-/// pay for and that runs today. The Android and iOS widgets repeat these
+/// pay for, that runs today and that users have not reported gone. The Android and iOS widgets repeat these
 /// rules natively; keep them in step.
 Deal? pickWidgetDeal(
   Iterable<Deal> deals, {
@@ -18,6 +18,7 @@ Deal? pickWidgetDeal(
     if (!brands.contains(d.brandId)) continue;
     if (onlyUsable && !usableWith(d, payments)) continue;
     if (statusOf(d, now) != DealStatus.active) continue;
+    if (reportedGone(d)) continue;
     return d;
   }
   return null;

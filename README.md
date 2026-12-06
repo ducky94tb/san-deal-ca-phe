@@ -21,6 +21,8 @@ GitHub Actions (vài lần/ngày)                        Điện thoại
 │                               │                  │  • đếm tiền tiết kiệm│
 │                               │  deals.json      │  • widget màn hình   │
 │                               │ ───────────────▶ │    chính (3 giờ/lần) │
+│ ← Firestore: phiếu "hết mã",  │                  │  • báo hết mã, gửi   │
+│   deal cộng đồng đã duyệt     │ ◀─────────────── │    deal (Firestore)  │
 └───────────────────────────────┘                  └──────────────────────┘
 ```
 
@@ -134,6 +136,40 @@ phù hợp sẽ nhận thông báo "[Thử] …" cho deal hời đứng đầu f
 App tự đăng ký topic theo cài đặt: `hot_<quán>` và `pay_<ví/thẻ bạn có>`. Scraper gửi mỗi deal hời mới tới
 "`hot_<quán>` **và** một trong các ví/thẻ deal yêu cầu", nên bạn chỉ nhận deal mình dùng được.
 Push dùng ngưỡng mặc định 20k; ngưỡng trong app chỉ ảnh hưởng danh sách.
+
+### 4. Báo "hết mã" và deal người dùng gửi (Firestore)
+
+App chỉ **ghi** vào Firestore (đăng nhập ẩn danh, REST, `app/lib/community.dart`), không đọc gì về.
+Scraper đọc bằng service account ở mỗi lần chạy và đưa vào `deals.json`:
+
+- `reports/<uid>_<deal>`: mỗi người một phiếu "còn dùng được"/"hết mã" cho mỗi deal. Scraper đếm phiếu 14 ngày gần nhất
+  (`reportsOk`, `reportsGone`). Deal có từ 3 phiếu "hết mã" và nhiều hơn số phiếu "còn dùng" thì xuống cuối danh sách,
+  có nhãn "Báo hết mã", widget bỏ qua.
+- `submissions/*`: deal người dùng tự thêm rồi bấm **Gửi cho mọi người**, trạng thái `pending`.
+  **Duyệt**: Firebase Console → Firestore → `submissions` → mở document → đổi `status` thành `approved`
+  (hoặc `rejected`). Lần chạy scraper sau, deal vào feed với nguồn "Cộng đồng" (deal hời thì gửi push).
+  Đổi lại khỏi `approved` thì deal bị gỡ khỏi feed.
+
+Luật ghi nằm ở `firestore.rules`, có test chạy trên emulator (CI chạy luôn):
+
+```bash
+firebase emulators:exec --only firestore --project demo-sandeal "cd app && flutter test test/firestore_rules_test.dart"
+```
+
+Còn phải làm (cần tài khoản của bạn):
+
+1. **Tạo database**: [Firestore](https://console.firebase.google.com/project/san-deal-ca-phe/firestore)
+   → *Create database* → vị trí `asia-southeast1` (Singapore) → *production mode*.
+2. **Đưa luật lên**: `firebase login` rồi `firebase deploy --only firestore:rules --project san-deal-ca-phe`
+   (hoặc dán nội dung `firestore.rules` vào tab *Rules*).
+3. **Bật đăng nhập ẩn danh**: Authentication → *Sign-in method* → **Anonymous** → Enable.
+4. **Quyền đọc cho scraper**: scraper dùng lại secret `FCM_SERVICE_ACCOUNT`. Nếu log của *Scrape deals* báo
+   `community: could not read … 403`, vào [IAM](https://console.cloud.google.com/iam-admin/iam?project=san-deal-ca-phe)
+   cấp cho service account đó vai trò **Cloud Datastore User**.
+5. **App Check** (chống ghi giả từ ngoài app): App Check → đăng ký app Android với **Play Integrity**
+   (cần SHA-256 của khoá ký trên Play Console) và iOS với **App Attest**. Để ở chế độ *Unenforced* cho tới khi bản
+   trên store ra mắt — bản APK cài tay không qua được Play Integrity. Bản debug dùng *debug provider*: lấy mã debug
+   trong log lần chạy đầu và thêm ở *Manage debug tokens*.
 
 ## Phát hành
 

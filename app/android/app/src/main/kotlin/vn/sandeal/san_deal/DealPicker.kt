@@ -12,10 +12,13 @@ import org.json.JSONObject
 /**
  * Picks the deal the widget shows. Mirrors pickWidgetDeal in
  * packages/deal_core/lib/src/widget_pick.dart: the first deal in feed order
- * (the scraper sorts it) that the user follows, can pay for and that runs
- * today. Keep the two in step.
+ * (the scraper sorts it) that the user follows, can pay for, that runs
+ * today and that users have not reported gone. Keep the two in step.
  */
 object DealPicker {
+    /** goneReportsNeeded in rules.dart. */
+    private const val GONE_REPORTS_NEEDED = 3
+
     /** Undated deals count as ended after this long (staleAfter in rules.dart). */
     private val STALE_AFTER: Duration = Duration.ofDays(60)
 
@@ -34,6 +37,7 @@ object DealPicker {
             if (d.optString("brand") !in brands) continue
             if (onlyUsable && !usable(d.optJSONArray("payments"), payments)) continue
             if (!running(d, today, now, zone)) continue
+            if (reportedGone(d)) continue
             return d
         }
         return null
@@ -54,6 +58,12 @@ object DealPicker {
             "freeship" -> "Miễn phí giao hàng"
             else -> d.optString("title")
         }
+    }
+
+    /** reportedGone in rules.dart. */
+    private fun reportedGone(d: JSONObject): Boolean {
+        val gone = d.optInt("reportsGone")
+        return gone >= GONE_REPORTS_NEEDED && gone > d.optInt("reportsOk")
     }
 
     private fun usable(needed: JSONArray?, mine: Set<String>): Boolean {
