@@ -1,0 +1,117 @@
+{
+ "version": 1,
+ "generatedAt": "2026-12-12T06:07:26.782655Z",
+ "sourcesCheckedAt": {
+  "momo": "2026-12-12T06:07:26.782655Z",
+  "vpbank": "2026-12-12T06:07:26.782655Z",
+  "skyjoy": "2026-12-12T06:07:26.782655Z",
+  "techcombank": "2026-12-12T06:07:26.782655Z",
+  "acb": "2026-12-12T06:07:26.782655Z",
+  "vnpay": "2026-12-12T06:07:26.782655Z"
+ },
+ "deals": [
+  {
+   "id": "techcombank:uu-dai-techcombank-va-the-coffee-house-khu-vuc-vinhomes-grandpark:tch",
+   "brand": "tch",
+   "source": "techcombank",
+   "title": "Chương trình khuyến mại của Techcombank và The Coffee House Grand Park",
+   "summary": "The Coffee House Vinhomes Grand Park: Giảm đến 50% với Techcombank",
+   "url": "https://techcombank.com/khach-hang-ca-nhan/uu-dai/uu-dai-techcombank-va-the-coffee-house-khu-vuc-vinhomes-grandpark",
+   "imageUrl": "https://techcombank.com/content/dam/techcombank/public-site/com_img/Thumbnail-the-coffee-house.png.rendition/cq5dam.web.768.768.webp",
+   "type": "percentOff",
+   "headline": "Giảm 50%",
+   "percentOff": 50,
+   "payments": [
+    "techcombank"
+   ],
+   "validTo": "2026-12-31",
+   "publishedAt": "2026-07-28T07:36:39.200Z",
+   "firstSeenAt": "2026-12-04T19:30:04.169913"
+  },
+  {
+   "id": "techcombank:uu-dai-mua-do-uong-tai-starbucks-voi-the-thanh-toan-eco:starbucks",
+   "brand": "starbucks",
+   "source": "techcombank",
+   "title": "Giảm 25,000 VND khi mang bình cá nhân và thanh toán Xpays với thẻ Eco",
+   "summary": "Ưu đãi Starbucks Techcombank: Giảm đến 30% khi dùng thẻ Techombank Visa Eco",
+   "url": "https://techcombank.com/khach-hang-ca-nhan/uu-dai/uu-dai-mua-do-uong-tai-starbucks-voi-the-thanh-toan-eco",
+   "imageUrl": "https://techcombank.com/content/dam/techcombank/public-site/imported-assets/Starbuck_b161c11417.png.rendition/cq5dam.web.768.768.webp",
+   "type": "amountOff",
+   "headline": "Giảm 25.000đ",
+   "amountOff": 25000,
+   "payments": [
+    "techcombank"
+   ],
+   "validTo": "2026-12-31",
+   "publishedAt": "2026-07-28T07:25:09.088Z",
+   "firstSeenAt": "2026-12-04T19:30:04.169913"
+  },
+  {
+   "id": "momo:8851:highlands",
+   "brand": "highlands",
+   "source": "momo",
+   "title": "Highlands Coffee: Mua 1 tặng 1 Phin Sữa Đá cực hời khi thanh toán Ví Trả Sau!",
+   "summary": "Cuối tuần hẹn Highlands thêm vui với ưu đãi Mua 1 tặng 1 Phin Sữa Đá. Áp dụng Thứ 6, Thứ 7 và Chủ nhật khi thanh toán bằng Ví Trả Sau trên MoMo, từ 15/06-31/12. Lên kèo ngay!",
+   "url": "https://www.momo.vn/tin-tuc/khuyen-mai/highlands-coffee-mua-1-tang-1-phin-sua-da-cuc-hoi-8851",
+   "imageUrl": "https://homepage.momocdn.net/blogscontents/eps_260615_hlc_vts_webview_770x370_2-260615171638.jpg",
+   "type": "bogo",
+   "headline": "Mua 1 tặng 1",
+   "codes": [
+    "VTSCF29",
+    "VTSCF35"
+   ],
+   "payments": [
+    "momoPayLater"
+   ],
+   "validFrom": "2026-06-15",
+   "validTo": "2026-12-31",
+   "publishedAt": "2026-06-15T00:00:00.000",
+   "firstSeenAt": "2026-11-29T06:28:52.294071"
+  },
+  {
+   "id": "vnpay:ru-ban-an-kem-tra-sua-giam-15k-vnpay-0li82g9xjc3d:gongcha",
+   "brand": "gongcha",
+   "source": "vnpay",
+   "title": "Rủ hội bạn ăn kem, uống trà tại Gong Cha, Dairy Queen và Swensen’s – Nhận ngay ưu đãi 15.000 đồng với VNPAY-QR",
+   "summary": "Từ nay đến hết ngày 31/12/2026, VNPAY phối hợp cùng Gong Cha, Dairy Queen và Swensen's, mang đến chương trình ưu đãi cho khách hàng khi thanh toán qua VNPAY-QR.",
+   "url": "https://vnpay.vn/ru-ban-an-kem-tra-sua-giam-15k-vnpay-0li82g9xjc3d",
+   "imageUrl": "https://vnpay.vn/s1/statics.vnpay.vn/2026/10/0tn62s27afbd1793328097971.png",
+   "type": "amountOff",
+   "headline": "Giảm 15.000đ · đơn từ 120.000đ",
+   "amountOff": 15000,
+   "minOrder": 120000,
+   "codes": [
+    "VNPAYCF2026"
+   ],
+   "payments": [
+    "vnpay"
+   ],
+   "validTo": "2026-12-31",
+   "publishedAt": "2026-10-30T00:00:00.000",
+   "firstSeenAt": "2026-12-04T19:30:04.169913"
+  },
+  {
+   "id": "vnpay:ghe-phuc-long-giam-15k-vnpay-qr-0zthzie38txg:phuclong",
+   "brand": "phuclong",
+   "source": "vnpay",
+   "title": "Ghé Phúc Long, nhận ưu đãi 15.000 đồng khi thanh toán bằng VNPAY-QR",
+   "summary": "Từ 20/08 đến 31/12/2026, khách hàng nhận ngay ưu đãi giả 15.000 đồng khi thưởng thức đồ uống tại Phúc Long và thanh toán bằng VNPAY-QR.",
+   "url": "https://vnpay.vn/ghe-phuc-long-giam-15k-vnpay-qr-0zthzie38txg",
+   "imageUrl": "https://vnpay.vn/s1/statics.vnpay.vn/2026/8/01fbcnm28rq91787910517547.jpg",
+   "type": "amountOff",
+   "headline": "Giảm 15.000đ · đơn từ 120.000đ",
+   "amountOff": 15000,
+   "minOrder": 120000,
+   "codes": [
+    "VNPAYPL26"
+   ],
+   "payments": [
+    "vnpay"
+   ],
+   "validFrom": "2026-08-20",
+   "validTo": "2026-12-31",
+   "publishedAt": "2026-08-28T00:00:00.000",
+   "firstSeenAt": "2026-12-04T19:30:04.169913"
+  }
+ ]
+}
